@@ -49,11 +49,20 @@ internal static class ToolResults
         }
     }
 
-    public static async Task<CallToolResult> ExecutePng(Func<Task<byte[]>> call, string label)
+    public static Task<CallToolResult> ExecutePng(Func<Task<byte[]>> call, string label) =>
+        ExecutePng(async () => (await call().ConfigureAwait(false), null), label);
+
+    /// <summary>
+    /// Like the plain overload, with an optional structured part next to the image for hosts that render a UI.
+    /// </summary>
+    /// <param name="call">Fetches the PNG and, optionally, its structured content.</param>
+    /// <param name="label">The text block that accompanies the image.</param>
+    /// <returns>The image and text blocks, plus the structured content when there is one.</returns>
+    public static async Task<CallToolResult> ExecutePng(Func<Task<(byte[] Png, JsonObject? Structured)>> call, string label)
     {
         try
         {
-            var png = await call().ConfigureAwait(false);
+            var (png, structured) = await call().ConfigureAwait(false);
             return new CallToolResult
             {
                 Content =
@@ -66,6 +75,7 @@ internal static class ToolResults
                     },
                     new TextContentBlock { Text = label },
                 ],
+                StructuredContent = structured is null ? null : JsonDocument.Parse(structured.ToJsonString()).RootElement.Clone(),
             };
         }
         catch (Exception exception) when (IsToolError(exception))

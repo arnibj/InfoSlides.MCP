@@ -53,6 +53,7 @@ public static class InfoSlidesToolRegistration
             .WithTools<ScreenTools>(jsonOptions)
             .WithTools<WorkspaceTools>(jsonOptions)
             .WithTools<PlatformTools>(jsonOptions)
+            .WithResources<ScreenNowUi>()
             .WithRequestFilters(filters => filters.AddCallToolFilter(ToolArgumentValidation.Filter));
     }
 }
