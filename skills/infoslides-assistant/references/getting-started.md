@@ -62,7 +62,7 @@ with your admin key and the same `ownerEmail` to add a second workspace to that 
 Every new slideshow renders first. It plays once `renderStatus` on `get_slideshow` is `Completed`.
 
 | The person has or wants | Call |
-| --- | --- |
+| ----------------------- | ---- |
 | A PowerPoint or PDF, shown as it is | `upload_pptx` (`POST /v1/slideshows/pptx`) or `upload_pdf` (`POST /v1/slideshows/pdf`); both take either. Multipart with a `file` part, up to 100 MB, optional `title`. One slide per page |
 | Photos or videos in turn | `create_slideshow` (MCP `upload_slideshow`, `POST /v1/slideshows`) with `{"title": "Lunch menu", "slides": [{"mediaUrl": "https://...", "durationSeconds": 10}]}`. Their own files: `upload_media` (`POST /v1/media`) first, then `add_media_slide` (`POST /v1/slideshows/{id}/slides`) with `mediaAssetId` |
 | Nothing yet ("make me something to start with") | `list_gallery` (`GET /v1/gallery`); show the `previewUrl`s; `clone_gallery_slideshow` (MCP `clone_slideshow` with `fromGallery`, `POST /v1/gallery/{id}/clone`) with the one they pick. Or design one with AI Studio (ai-studio.md) |
@@ -95,13 +95,13 @@ ready, walk them through it one step at a time and wait for each answer.
    remote.
 3. **Open the player:**
 
-   | Screen | What the person does |
-   | --- | --- |
-   | Android TV / Google TV, or an Android box | Install **InfoSlides** from Google Play and open it |
-   | Amazon Fire TV Stick or Fire TV (also turns an old TV or a computer monitor with HDMI into a screen) | Install **InfoSlidesTV** from the Amazon Appstore (`https://www.amazon.com/dp/B0HQ4HZXJ5`) and open it |
-   | LG (webOS) | Install **InfoSlides** from the LG Content Store (`https://us.lgappstv.com/main/tvapp/detail?appId=1306632`) and open it |
-   | Samsung (Tizen) | The app is awaiting store approval: open the TV's web browser at `https://infoslides.app/pair.html` |
-   | Anything else with a browser | Open `https://infoslides.app/pair.html`, full screen |
+   | Screen                                                                                               | What the person does                                                                                                     |
+| ---------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
+| Android TV / Google TV, or an Android box                                                            | Install **InfoSlides** from Google Play and open it                                                                      |
+| Amazon Fire TV Stick or Fire TV (also turns an old TV or a computer monitor with HDMI into a screen) | Install **InfoSlides** from the Amazon Appstore (`https://www.amazon.com/dp/B0HQ4HZXJ5`) and open it                     |
+| LG (webOS)                                                                                           | Install **InfoSlides** from the LG Content Store (`https://us.lgappstv.com/main/tvapp/detail?appId=1306632`) and open it |
+| Samsung (Tizen)                                                                                      | The app is awaiting store approval: open the TV's web browser at `https://infoslides.app/pair.html`                      |
+| Anything else with a browser                                                                         | Open `https://infoslides.app/pair.html`, full screen                                                                     |
 
    HTML playback (live pushed data) plays in the browser page, the Android app from 1.2.0 and the
    LG webOS app from 1.3.0; the Samsung version that plays it is in store review. An automatic slideshow

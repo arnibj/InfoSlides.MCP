@@ -121,12 +121,10 @@ internal static class ToolCommands
 
         var alertsId = Arg("device-id", "Screen id.");
         var alertsEnabled = new Argument<bool>("enabled") { Description = "false stops the offline emails for this screen." };
-        var alertsStart = Opt<string?>("--quiet-start", "Own quiet hours start, HH:mm; give with --quiet-end.");
-        var alertsEnd = Opt<string?>("--quiet-end", "Own quiet hours end, HH:mm.");
-        device.Subcommands.Add(Verb("offline-alerts", "Turn a screen's offline emails on or off, with optional own quiet hours.",
+        device.Subcommands.Add(Verb("offline-alerts", "Turn a screen's offline emails on or off.",
             (p, ct) => CliContext.RunTool(p, api => new ScreenTools(api).SetScreenOfflineAlerts(p.GetValue(alertsId)!,
-                p.GetValue(alertsEnabled), p.GetValue(alertsStart), p.GetValue(alertsEnd), ct)),
-            alertsId, alertsEnabled, alertsStart, alertsEnd));
+                p.GetValue(alertsEnabled), ct)),
+            alertsId, alertsEnabled));
 
         var playsId = Arg("device-id", "Screen id.");
         var (from, to) = (Opt<string?>("--from", "Start date, yyyy-MM-dd."), Opt<string?>("--to", "End date, yyyy-MM-dd."));
@@ -586,14 +584,8 @@ internal static class ToolCommands
         workspace.Subcommands.Add(Verb("health", "How are my screens: summary, usage and problems with fixes.",
             (p, ct) => CliContext.RunTool(p, api => new WorkspaceTools(api).GetWorkspaceHealth(ct))));
 
-        workspace.Subcommands.Add(Verb("offline-alerts", "Show offline alert settings for the workspace and each screen.",
+        workspace.Subcommands.Add(Verb("offline-alerts", "Show the offline alert settings of each screen.",
             (p, ct) => CliContext.RunTool(p, api => new WorkspaceTools(api).GetOfflineAlerts(ct))));
-
-        var quietStart = Opt<string?>("--quiet-start", "Quiet hours start, HH:mm, e.g. 22:00; give with --quiet-end.");
-        var quietEnd = Opt<string?>("--quiet-end", "Quiet hours end, HH:mm, e.g. 07:00.");
-        workspace.Subcommands.Add(Verb("set-offline-alerts", "Set the quiet hours for offline emails; neither option alerts at any hour.",
-            (p, ct) => CliContext.RunTool(p, api => new WorkspaceTools(api).SetWorkspaceOfflineAlerts(p.GetValue(quietStart), p.GetValue(quietEnd), ct)),
-            quietStart, quietEnd));
 
         var entityType = Opt<string?>("--entity-type", "Only events about this kind of thing, e.g. Slideshow.");
         var entityId = Opt<string?>("--entity-id", "Only events about this id.");

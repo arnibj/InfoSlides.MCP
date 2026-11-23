@@ -228,29 +228,11 @@ public sealed class WorkspaceTools(InfoSlidesApiClient api)
         Json(() => api.SendJsonAsync(HttpMethod.Get, "/v1/workspace/health", ct: ct));
 
     [McpServerTool(Name = "get_offline_alerts", Title = "Get offline alert settings", ReadOnly = true, Destructive = false, OpenWorld = false, Idempotent = true)]
-    [Description("\"When do I get emails about screens going offline?\" Shows the workspace's quiet hours " +
-                 "and, per screen, whether alerts are on, its own quiet hours and whether it follows its " +
-                 "schedule. At most one alert per screen per day is sent.")]
+    [Description("\"When do I get emails about screens going offline?\" Shows, per screen, whether alerts " +
+                 "are on and whether it follows its schedule. Alerts follow each screen's usual hours. At " +
+                 "most one alert per screen per day is sent.")]
     public Task<CallToolResult> GetOfflineAlerts(CancellationToken ct = default) =>
         Json(() => api.SendJsonAsync(HttpMethod.Get, "/v1/workspace/offline-alerts", ct: ct));
-
-    [McpServerTool(Name = "set_workspace_offline_alerts", Title = "Set workspace offline alerts", ReadOnly = false, Destructive = false, OpenWorld = false, Idempotent = true)]
-    [Description("\"Don't email me about screens at night.\" Sets the quiet hours for offline alert emails " +
-                 "(alerts wait until they end). Give quietStart and quietEnd; give neither to alert at any " +
-                 "hour. Screens with their own quiet hours keep them. Workspace admins only.")]
-    public Task<CallToolResult> SetWorkspaceOfflineAlerts(
-        [Description("Quiet hours start, HH:mm in the workspace time zone, e.g. '22:00'.")] string? quietStart = null,
-        [Description("Quiet hours end, HH:mm; before quietStart spans midnight, e.g. '07:00'.")] string? quietEnd = null,
-        CancellationToken ct = default)
-    {
-        if ((quietStart is null) != (quietEnd is null))
-        {
-            return Task.FromResult(ValidationError("Give quietStart and quietEnd together, or neither."));
-        }
-
-        return Json(() => api.SendJsonAsync(HttpMethod.Put, "/v1/workspace/offline-alerts",
-            new JsonObject { ["quietHours"] = ScreenTools.Quiet(quietStart, quietEnd) }, ct: ct));
-    }
 
     [McpServerTool(Name = "undo_change", Title = "Undo previous change", ReadOnly = false, Destructive = true, OpenWorld = false, Idempotent = false)]
     [Description("Undo the last change: puts back what an earlier call changed. Calls that change " +
