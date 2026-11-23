@@ -31,7 +31,7 @@ public abstract class McpStdioSmokeBase : IAsyncLifetime
         "fetch_source_now", "get_source_items", "test_source_config",
         "get_brand_guide", "update_brand_guide", "preview_brand", "check_brand", "check_slideshow",
         "identify_devices", "get_now_slide_png", "get_device_diagnosis", "show_media_on_device", "get_show_status", "update_device",
-        "set_device_offline_alerts", "get_workspace_health", "get_offline_alerts", "set_workspace_offline_alerts",
+        "set_device_offline_alerts", "get_workspace_health", "get_offline_alerts",
         "undo_change", "make_ai_slide", "get_ai_slide_job", "insert_ai_slides", "start_ai_studio_trial", "preview_new_template",
         "report_issue", "leave_testimonial",
         "get_platform_version", "get_platform_notices", "search_articles", "get_article",

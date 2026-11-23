@@ -107,7 +107,7 @@ on" is the default slideshow.
 | "Is this slideshow ready?" | `check_slideshow` (`GET /v1/slideshows/{id}/preflight`) before it goes on a screen. `ready` is false only when a finding has severity `error`; warnings still play. Each finding has a `message` to read out and a `fix`. It also reports expired content, screens of another shape and text that is too small or cut off, so it can take some seconds. Text in an uploaded PowerPoint is only partly checked, so `preview_slide` still matters |
 | "How much did the summer promo play?" | `get_slideshow_plays` (`GET /v1/slideshows/{id}/plays?from=2026-08-01&to=2026-08-31`): minutes per day per screen and a loop estimate |
 | "How much has this screen played, and what?" | `get_device_plays` (`GET /v1/devices/{id}/plays?from=...&to=...`) |
-| "Don't email me about screens at night" | `set_workspace_offline_alerts` (`PUT /v1/workspace/offline-alerts`) with `{"quietHours": {"start": "22:00", "end": "07:00"}}` (admins) |
+| "Don't email me about screens at night" | Offline alerts already follow each screen's usual hours, so a screen that is routinely off at night does not alert. To stop one screen's emails altogether use `set_device_offline_alerts` (`PUT /v1/devices/{id}/offline-alerts`) with `{"enabled": false}` |
 | "Stop the offline emails for the bar TV" | `set_device_offline_alerts` (`PUT /v1/devices/{id}/offline-alerts`) with `{"enabled": false}` |
 | See the alert settings | `get_offline_alerts` (`GET /v1/workspace/offline-alerts`) |
 

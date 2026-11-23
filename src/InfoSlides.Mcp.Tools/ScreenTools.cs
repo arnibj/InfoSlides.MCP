@@ -369,25 +369,11 @@ public sealed class ScreenTools(InfoSlidesApiClient api)
 
     [McpServerTool(Name = "set_device_offline_alerts", Title = "Set screen offline alerts", ReadOnly = false, Destructive = false, OpenWorld = false, Idempotent = true)]
     [Description("Stop or restart the \"screen went offline\" emails for one screen, e.g. a TV that is " +
-                 "switched off on purpose, and optionally give it its own quiet hours. This replaces the " +
-                 "screen's settings, so send enabled every time; without quiet hours the workspace's apply.")]
+                 "switched off on purpose. Alerts otherwise follow each screen's usual hours.")]
     public Task<CallToolResult> SetScreenOfflineAlerts(
         [Description("Id of the screen.")] string deviceId,
         [Description("False stops the emails for this screen.")] bool enabled,
-        [Description("Optional quiet hours start, HH:mm in the workspace time zone; give with quietEnd.")] string? quietStart = null,
-        [Description("Optional quiet hours end, HH:mm; before quietStart spans midnight.")] string? quietEnd = null,
-        CancellationToken ct = default)
-    {
-        if ((quietStart is null) != (quietEnd is null))
-        {
-            return Task.FromResult(ValidationError("Give quietStart and quietEnd together, or neither."));
-        }
-
-        return Json(() => api.SendJsonAsync(HttpMethod.Put, $"/v1/devices/{Id(deviceId)}/offline-alerts",
-            new JsonObject { ["enabled"] = enabled, ["quietHours"] = Quiet(quietStart, quietEnd) }, ct: ct));
-    }
-
-    /// <summary>Builds a <c>{start, end}</c> quiet-hours object, or null (no quiet hours) when neither end is given.</summary>
-    internal static JsonNode? Quiet(string? start, string? end) =>
-        start is null && end is null ? null : new JsonObject { ["start"] = start, ["end"] = end };
+        CancellationToken ct = default) =>
+        Json(() => api.SendJsonAsync(HttpMethod.Put, $"/v1/devices/{Id(deviceId)}/offline-alerts",
+            new JsonObject { ["enabled"] = enabled }, ct: ct));
 }

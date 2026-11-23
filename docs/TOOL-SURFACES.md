@@ -102,7 +102,6 @@ delete its row in the same change.
 | `restore_slideshow` | `undecided` | |
 | `search_stock_images` | `undecided` | Unsplash attribution and download-ping rules apply; `add_designed_slide` hides `stockPhoto` until this is hosted. |
 | `set_device_offline_alerts` | `undecided` | |
-| `set_workspace_offline_alerts` | `undecided` | |
 | `update_media` | `undecided` | |
 | `update_schedule_entry` | `undecided` | |
 | `update_slide_design` | `undecided` | |

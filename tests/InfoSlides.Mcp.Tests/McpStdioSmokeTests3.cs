@@ -189,17 +189,20 @@ public sealed class McpStdioSmokeTests3 : McpStdioSmokeBase
     }
 
     [Fact]
-    public async Task SetWorkspaceOfflineAlerts_NoQuietHoursSendsExplicitNull()
+    public async Task SetDeviceOfflineAlerts_SendsOnlyEnabled()
     {
-        _backend.MapJson("PUT", "/v1/workspace/offline-alerts", """{"data":{"quietHours":null}}""");
+        _backend.MapJson("PUT", "/v1/devices/d1/offline-alerts", """{"data":{"enabled":false}}""");
         await using var client = await ConnectAsync("isk_admin_test");
 
-        var result = await client.CallToolAsync("set_workspace_offline_alerts", cancellationToken: Timeout());
+        var result = await client.CallToolAsync("set_device_offline_alerts",
+            new Dictionary<string, object?> { ["deviceId"] = "d1", ["enabled"] = false }, cancellationToken: Timeout());
 
         Assert.NotEqual(true, result.IsError);
         lock (_backend.Requests)
         {
-            Assert.Contains("\"quietHours\":null", Assert.Single(_backend.Requests).Body);
+            var body = Assert.Single(_backend.Requests).Body;
+            Assert.Contains("\"enabled\":false", body);
+            Assert.DoesNotContain("quietHours", body);
         }
     }
 

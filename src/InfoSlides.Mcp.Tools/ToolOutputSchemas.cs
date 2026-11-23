@@ -126,7 +126,6 @@ public static class ToolOutputSchemas
         ["get_error_log"] = Ctx.Default.JsonElement,
         ["get_workspace_health"] = Ctx.Default.JsonElement,
         ["get_offline_alerts"] = Ctx.Default.JsonElement,
-        ["set_workspace_offline_alerts"] = Ctx.Default.JsonElement,
         ["undo_change"] = Ctx.Default.JsonElement,
         ["report_issue"] = Ctx.Default.JsonElement,
         ["leave_testimonial"] = Ctx.Default.JsonElement,

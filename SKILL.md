@@ -166,7 +166,7 @@ is to find it, change it, and confirm the change reached the wall.
    | "what's on the lobby screen?" / "why is it black?" | `get_now_slide_png` (what it should show), `get_device_diagnosis` |
    | "show this photo on the lobby screen for an hour" | `show_media_on_device`, then `get_show_status` for the percent |
    | "how are my screens?" | `get_workspace_health`, read its `summary` out |
-   | "don't email me about screens at night" | `set_workspace_offline_alerts`; one TV switched off on purpose: `set_device_offline_alerts` |
+   | "don't email me about screens at night" | alerts already follow each screen's usual hours; one TV switched off on purpose: `set_device_offline_alerts` |
    | "make this photo, page or text into a slide" | `make_ai_slide`, poll `get_ai_slide_job`, show the previews, then `insert_ai_slides` (trial: ask before `start_ai_studio_trial`) |
    | "undo that" | `undo_change` with the `undo.body.token` of the earlier result (24 hours; ask before `force`) |
    | change the wording or background of a text slide | `get_slide_design`, change the fields, send the whole design to `update_slide_design`; a stock photo comes from `search_stock_images` (show the credit) as `stockPhoto` |

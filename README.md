@@ -162,7 +162,7 @@ workspace time zone and locale (`update_tenant`), "which plan are we on and when
 (`identify_devices`), what is on a screen and why it is black (`get_now_slide_png`, `get_device_diagnosis`),
 a photo or video on a screen in a minute (`show_media_on_device`, `get_show_status`), renaming a screen
 (`update_device`), one workspace health summary and offline-alert emails (`get_workspace_health`,
-`get_offline_alerts`, `set_workspace_offline_alerts`, `set_device_offline_alerts`), AI Studio slides
+`get_offline_alerts`, `set_device_offline_alerts`), AI Studio slides
 (`make_ai_slide`, `get_ai_slide_job`, `insert_ai_slides`, `start_ai_studio_trial`), previewing a
 template before saving it (`preview_new_template`), undoing a change (`undo_change`), feedback to the
 InfoSlides team (`report_issue` when it gets stuck, `leave_testimonial` after a job went well; the
@@ -233,7 +233,7 @@ infoslides device diagnose <device-id>                      # why is it black?
 infoslides device show <device-id> --file ./photo.jpg --until 2026-10-01T17:00   # or --url; default 30 minutes
 infoslides device show-status <device-id> <media-asset-id> <slideshow-id>
 infoslides device update <device-id> --name "Lobby TV" --width 1080 --height 1920
-infoslides device offline-alerts <device-id> false          # true --quiet-start 22:00 --quiet-end 07:00 for own quiet hours
+infoslides device offline-alerts <device-id> false          # false stops this screen's offline emails, true restarts them
 infoslides device plays <device-id> --from 2026-09-01 --to 2026-09-30   # slideshow plays <slideshow-id> for the other way round
 infoslides schedule show <device-id>
 infoslides schedule add <device-id> <slideshow-id> 06:00 11:00 --priority 1
@@ -264,7 +264,6 @@ infoslides team list                                        # team revoke <invit
 infoslides workspace settings --time-zone Europe/London --locale en-GB
 infoslides workspace health
 infoslides workspace offline-alerts
-infoslides workspace set-offline-alerts --quiet-start 22:00 --quiet-end 07:00   # neither option: alert at any hour
 infoslides billing upgrade --plan Starter --period annual
 ```
 
