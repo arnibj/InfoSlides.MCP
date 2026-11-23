@@ -211,11 +211,68 @@ public sealed class ScreenTools(InfoSlidesApiClient api)
                  "as an image, worked out from its schedule, takeovers, slide rules and slide durations. " +
                  "It is what should be on the screen, not a camera: an offline TV may show something else, " +
                  "so check get_device_status too.")]
+    [McpMeta("ui", JsonValue = """{"resourceUri":"ui://infoslides/screen-now.html"}""")]
     public Task<CallToolResult> GetScreenNow(
         [Description("Id of the screen.")] string deviceId,
         CancellationToken ct = default) =>
-        ExecutePng(() => api.GetPngAsync(HttpMethod.Get, $"/v1/devices/{Id(deviceId)}/now.png", null, ct),
-            $"What screen {deviceId} should show now");
+        ExecutePng(async () =>
+        {
+            var now = await api.GetNowPngAsync(deviceId, ct).ConfigureAwait(false);
+            return (now.Png, await NowStructuredAsync(now, ct).ConfigureAwait(false));
+        }, $"What screen {deviceId} should show now");
+
+    /// <summary>
+    /// The data behind the screen-now card: the slideshow's name and the slides that follow the current one. The
+    /// extra call must never fail the tool, so on any API error the card gets only the ids it was sent.
+    /// </summary>
+    /// <param name="now">The now.png answer.</param>
+    /// <param name="ct">Cancellation token.</param>
+    /// <returns>The structured content, or null when the API named no slideshow.</returns>
+    private async Task<JsonObject?> NowStructuredAsync(InfoSlidesApiClient.PngResponse now, CancellationToken ct)
+    {
+        if (now.SlideshowId is null)
+        {
+            return null;
+        }
+
+        var structured = new JsonObject { ["slideshowId"] = now.SlideshowId, ["slideId"] = now.SlideId };
+        try
+        {
+            var show = (await api.GetSlideshowAsync(now.SlideshowId, ct).ConfigureAwait(false)).Data;
+            var slides = (show.Slides ?? []).Select((s, i) => (Slide: s, Position: s.Position ?? i + 1)).OrderBy(s => s.Position).ToList();
+            var current = slides.FindIndex(s => s.Slide.Id == now.SlideId);
+            structured["slideshowName"] = show.Title;
+            structured["slideCount"] = slides.Count;
+            if (current >= 0)
+            {
+                structured["position"] = slides[current].Position;
+                // ponytail: next slides are text only, a thumbnail needs the API credential the card cannot hold.
+                var next = new JsonArray();
+                for (var step = 1; step < slides.Count && next.Count < 3; step++)
+                {
+                    var (slide, position) = slides[(current + step) % slides.Count];
+                    if (slide.Hidden != true)
+                    {
+                        next.Add((JsonNode)new JsonObject
+                        {
+                            ["position"] = position,
+                            ["type"] = slide.Type,
+                            ["templateName"] = slide.TemplateName,
+                            ["durationSeconds"] = slide.DurationSeconds,
+                        });
+                    }
+                }
+
+                structured["nextSlides"] = next;
+            }
+        }
+        catch (Exception exception) when (exception is ApiException or HttpRequestException)
+        {
+            // The image is the answer; the card falls back to showing just it.
+        }
+
+        return structured;
+    }
 
     [McpServerTool(Name = "get_device_diagnosis", Title = "Diagnose screen issues", ReadOnly = true, Destructive = false, OpenWorld = false, Idempotent = true)]
     [Description("\"Why is the lobby screen black?\" Lists every cause that could explain a screen looking " +

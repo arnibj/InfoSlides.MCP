@@ -13,6 +13,8 @@ public sealed class FakeBackend : IDisposable
     private readonly HttpListener _listener = new();
     private readonly Dictionary<string, (int Status, string ContentType, byte[] Body)> _routes = new();
 
+    private readonly Dictionary<string, IReadOnlyDictionary<string, string>?> _headers = new();
+
     public Uri BaseUrl { get; }
 
     /// <summary>
@@ -34,8 +36,12 @@ public sealed class FakeBackend : IDisposable
     public void MapJson(string method, string path, string json, int status = 200) =>
         _routes[$"{method} {path}"] = (status, "application/json", Encoding.UTF8.GetBytes(json));
 
-    public void MapBytes(string method, string path, byte[] body, string contentType) =>
+    /// <summary>Maps a binary answer; <paramref name="headers"/> are added to the response.</summary>
+    public void MapBytes(string method, string path, byte[] body, string contentType, IReadOnlyDictionary<string, string>? headers = null)
+    {
         _routes[$"{method} {path}"] = (200, contentType, body);
+        _headers[$"{method} {path}"] = headers;
+    }
 
     private async Task LoopAsync()
     {
@@ -72,6 +78,14 @@ public sealed class FakeBackend : IDisposable
             {
                 response.StatusCode = route.Status;
                 response.ContentType = route.ContentType;
+                if (_headers.GetValueOrDefault($"{request.HttpMethod} {request.Url!.AbsolutePath}") is { } extra)
+                {
+                    foreach (var (name, value) in extra)
+                    {
+                        response.AddHeader(name, value);
+                    }
+                }
+
                 await response.OutputStream.WriteAsync(route.Body);
             }
             else

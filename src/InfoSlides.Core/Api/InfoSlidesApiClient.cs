@@ -257,7 +257,26 @@ public sealed class InfoSlidesApiClient
     /// <param name="body">Optional JSON body.</param>
     /// <param name="ct">Cancellation token.</param>
     /// <returns>The PNG bytes.</returns>
-    public async Task<byte[]> GetPngAsync(HttpMethod method, string path, JsonNode? body = null, CancellationToken ct = default)
+    public async Task<byte[]> GetPngAsync(HttpMethod method, string path, JsonNode? body = null, CancellationToken ct = default) =>
+        (await SendPngAsync(method, path, body, ct).ConfigureAwait(false)).Png;
+
+    /// <summary>
+    /// Fetches a screen's <c>now.png</c> together with the <c>X-Slideshow-Id</c> and <c>X-Slide-Id</c> response
+    /// headers that say which slide it shows.
+    /// </summary>
+    /// <param name="deviceId">The screen.</param>
+    /// <param name="ct">Cancellation token.</param>
+    /// <returns>The PNG bytes and the two ids (null when the API sent no header).</returns>
+    public Task<PngResponse> GetNowPngAsync(string deviceId, CancellationToken ct = default) =>
+        SendPngAsync(HttpMethod.Get, $"/v1/devices/{Uri.EscapeDataString(deviceId)}/now.png", null, ct);
+
+    /// <summary>A PNG answer plus the ids of the slideshow and slide it shows, when the API names them.</summary>
+    /// <param name="Png">The image bytes.</param>
+    /// <param name="SlideshowId">The <c>X-Slideshow-Id</c> header.</param>
+    /// <param name="SlideId">The <c>X-Slide-Id</c> header.</param>
+    public sealed record PngResponse(byte[] Png, string? SlideshowId, string? SlideId);
+
+    private async Task<PngResponse> SendPngAsync(HttpMethod method, string path, JsonNode? body, CancellationToken ct)
     {
         StringContent? content = null;
         if (body is not null)
@@ -273,7 +292,10 @@ public sealed class InfoSlidesApiClient
             throw await ReadErrorAsync(response, ct).ConfigureAwait(false);
         }
 
-        return await response.Content.ReadAsByteArrayAsync(ct).ConfigureAwait(false);
+        return new PngResponse(
+            await response.Content.ReadAsByteArrayAsync(ct).ConfigureAwait(false),
+            response.Headers.TryGetValues("X-Slideshow-Id", out var show) ? show.FirstOrDefault() : null,
+            response.Headers.TryGetValues("X-Slide-Id", out var slide) ? slide.FirstOrDefault() : null);
     }
 
     /// <summary>

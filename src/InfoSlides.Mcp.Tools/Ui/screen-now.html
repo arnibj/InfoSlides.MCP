@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Screen now</title>
+<style>
+  :root { --bg: #fff; --fg: #1a1a1a; --muted: #6b6b6b; --line: #e2e2e2; --chip: #f3f3f3; }
+  :root[data-theme="dark"] { --bg: #212121; --fg: #f2f2f2; --muted: #a8a8a8; --line: #3a3a3a; --chip: #2e2e2e; }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) { --bg: #212121; --fg: #f2f2f2; --muted: #a8a8a8; --line: #3a3a3a; --chip: #2e2e2e; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 12px; background: var(--bg); color: var(--fg); font: 14px/1.4 system-ui, sans-serif; }
+  h1 { margin: 0 0 8px; font-size: 16px; font-weight: 600; }
+  .sub { color: var(--muted); font-size: 12px; }
+  img { display: block; width: 100%; height: auto; border-radius: 8px; border: 1px solid var(--line); margin-bottom: 10px; }
+  ul { list-style: none; margin: 8px 0 12px; padding: 0; }
+  li { display: flex; justify-content: space-between; gap: 8px; padding: 6px 8px; background: var(--chip); border-radius: 6px; margin-bottom: 4px; }
+  button { font: inherit; color: var(--fg); background: transparent; border: 1px solid var(--line); border-radius: 8px; padding: 6px 12px; cursor: pointer; }
+  button:hover { background: var(--chip); }
+</style>
+</head>
+<body>
+<h1 id="title">Screen now</h1>
+<img id="shot" alt="The slide the screen should be showing right now" hidden>
+<div id="next" hidden>
+  <div class="sub">Up next</div>
+  <ul id="list"></ul>
+</div>
+<button id="open" type="button">Open InfoSlides</button>
+<script>
+(function () {
+  var nextId = 1;
+  var pending = {};
+
+  function send(message) { window.parent.postMessage(message, "*"); }
+  function request(method, params) {
+    var id = nextId++;
+    return new Promise(function (resolve, reject) {
+      pending[id] = { resolve: resolve, reject: reject };
+      send({ jsonrpc: "2.0", id: id, method: method, params: params });
+    });
+  }
+  function notify(method, params) { send({ jsonrpc: "2.0", method: method, params: params || {} }); }
+
+  function setTheme(theme) {
+    if (theme === "light" || theme === "dark") { document.documentElement.setAttribute("data-theme", theme); }
+  }
+
+  function reportSize() {
+    // The body, not the document: the document is never shorter than the frame, so the card could only grow.
+    notify("ui/notifications/size-changed", { height: Math.ceil(document.body.getBoundingClientRect().height) });
+  }
+
+  function render(result) {
+    var data = (result && result.structuredContent) || {};
+    var image = ((result && result.content) || []).filter(function (c) { return c.type === "image"; })[0];
+    if (data.slideshowName) {
+      document.getElementById("title").textContent = data.slideshowName;
+    }
+    var shot = document.getElementById("shot");
+    if (image) {
+      shot.src = "data:" + (image.mimeType || "image/png") + ";base64," + image.data;
+      shot.hidden = false;
+      shot.onload = reportSize;
+    }
+    var list = document.getElementById("list");
+    list.textContent = "";
+    (data.nextSlides || []).forEach(function (s) {
+      var li = document.createElement("li");
+      var name = document.createElement("span");
+      var kind = s.templateName || (s.type === "media" ? "Photo or video" : s.type === "dynamic" ? "Live data" : "");
+      name.textContent = "Slide " + s.position + (kind ? ": " + kind : "");
+      li.appendChild(name);
+      if (s.durationSeconds) {
+        var time = document.createElement("span");
+        time.className = "sub";
+        time.textContent = s.durationSeconds + " s";
+        li.appendChild(time);
+      }
+      list.appendChild(li);
+    });
+    document.getElementById("next").hidden = list.children.length === 0;
+    reportSize();
+  }
+
+  window.addEventListener("message", function (event) {
+    if (event.source !== window.parent) { return; }
+    var m = event.data;
+    if (!m || m.jsonrpc !== "2.0") { return; }
+    if (m.id !== undefined && !m.method && pending[m.id]) {
+      var p = pending[m.id];
+      delete pending[m.id];
+      if (m.error) { p.reject(m.error); } else { p.resolve(m.result); }
+    } else if (m.method === "ui/notifications/tool-result") {
+      render(m.params);
+    } else if (m.method === "ui/notifications/host-context-changed") {
+      setTheme(m.params && m.params.theme);
+    }
+    // ui/notifications/tool-input and anything else: nothing to do.
+  });
+
+  document.getElementById("open").addEventListener("click", function () {
+    request("ui/open-link", { url: "https://infoslides.app" }).catch(function () {});
+  });
+
+  request("ui/initialize", {
+    appInfo: { name: "infoslides-screen-now", version: "1.0.0" },
+    appCapabilities: {},
+    protocolVersion: "2026-01-26"
+  }).then(function (result) {
+    setTheme(result && result.hostContext && result.hostContext.theme);
+    notify("ui/notifications/initialized");
+    reportSize();
+  }).catch(function () {});
+})();
+</script>
+</body>
+</html>
