@@ -122,7 +122,7 @@ public static class HostedToolProfile
             ["list_slideshows"] =
                 "Lists everything the workspace can put on a screen, with the shape (landscape or portrait) each is built for, whether its latest render has finished (renderStatus) and how many screens play it (screenCount). q filters by title, case and accent insensitive ('q1' finds 'Q1 Results 2026').",
             ["show_media_on_device"] =
-                "Puts a photo or video on a screen as a temporary takeover, then the normal schedule returns. Takes mediaUrl, the public address of the photo or video. The screen switches once processing finishes (seconds for a photo, longer for video). The result carries the ids that identify the upload. A photo whose shape does not match the screen gets a blurred fill, not black bars.",
+                "Puts a photo or video on a screen as a temporary takeover, then the normal schedule returns. Takes mediaUrl, the public address of the photo or video. The screen switches once processing finishes (seconds for a photo, longer for video). The result carries the ids that identify the upload. A video whose shape does not match the screen gets a blurred fill. A photo of another shape is cropped to fill the screen, or shown whole with black bars when the screen plays HTML.",
             ["add_media_slide"] =
                 "Adds a picture or video slide to a slideshow, from a publicly reachable URL (downloaded server-side) or the id of a file already in the media library; exactly one is given. It is shown exactly as it is, and nothing checks what it says. If the picture's shape does not match the screen's, the call succeeds and returns an AspectMismatch warning.",
             ["add_designed_slide"] =

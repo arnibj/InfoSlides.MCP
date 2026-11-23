@@ -290,8 +290,9 @@ public sealed class ScreenTools(InfoSlidesApiClient api)
                  "a temporary takeover, then the normal schedule returns. Give filePath (a local file) or " +
                  "mediaUrl (a public address), not both. The screen switches once processing finishes " +
                  "(seconds for a photo, longer for video): poll get_show_status with the returned ids and " +
-                 "report the percent. A photo whose shape does not match the screen gets a blurred fill, " +
-                 "not black bars.")]
+                 "report the percent. A video whose shape does not match the screen gets a blurred fill. " +
+                 "A photo of another shape is cropped to fill the screen, or shown whole with black bars " +
+                 "when the screen plays HTML.")]
     public async Task<CallToolResult> ShowOnScreen(
         [Description("Id of the screen.")] string deviceId,
         [Description("Absolute path to a photo or video on disk.")] string? filePath = null,
