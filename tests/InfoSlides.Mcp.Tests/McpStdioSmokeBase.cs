@@ -17,7 +17,7 @@ public abstract class McpStdioSmokeBase : IAsyncLifetime
     protected static readonly string[] ExpectedTools =
     [
         "create_tenant", "get_tenant_info", "resend_verification_email",
-        "upload_slideshow", "upload_pptx", "update_slideshow", "list_slideshows", "get_slideshow",
+        "create_slideshow", "upload_pptx", "update_slideshow", "list_slideshows", "get_slideshow",
         "clone_slideshow", "list_gallery", "add_media_slide", "add_designed_slide", "add_dynamic_slide", "upload_media", "set_slide_conditions", "preview_slide",
         "create_template", "list_templates", "update_source", "push_data", "get_source_status", "create_source_key",
         "create_device", "list_devices", "get_device_status", "assign_schedule", "get_stream_link",

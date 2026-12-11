@@ -12,14 +12,15 @@ namespace InfoSlides.Mcp.Tools;
 [McpServerToolType]
 public sealed class SlideshowTools(InfoSlidesApiClient api)
 {
-    [McpServerTool(Name = "upload_slideshow", Title = "Upload presentation file", ReadOnly = false, Destructive = false, OpenWorld = false, Idempotent = false)]
+    [McpServerTool(Name = "create_slideshow", Title = "Create slideshow", ReadOnly = false, Destructive = false, OpenWorld = false, Idempotent = false)]
     [Description("Create the content that will play on a screen — the lunch menu, this week's offers, " +
                  "opening hours, staff notices, a welcome message for a hotel lobby. A slideshow is a " +
                  "deck of slides that loops on the display. Resolution defaults to 1920x1080 for a " +
                  "normal wall-mounted TV; use 1080x1920 for a portrait screen standing on its end, " +
-                 "which is common for menu boards and shop windows. Slides can be added inline here or " +
-                 "later with add_media_slide.")]
-    public Task<CallToolResult> UploadSlideshow(
+                 "which is common for menu boards and shop windows. Slides can be added inline here, or " +
+                 "left out to start with an empty slideshow and added later with add_media_slide or " +
+                 "add_designed_slide.")]
+    public Task<CallToolResult> CreateSlideshow(
         [Description("What this content is, e.g. 'Lunch menu' or 'Reception welcome screen'.")] string title,
         [Description("Screen width in pixels (default 1920 — landscape TV).")] int width = 1920,
         [Description("Screen height in pixels (default 1080 — landscape TV).")] int height = 1080,

@@ -118,7 +118,7 @@ For someone with no account, in order:
    inside them.
 3. **Content.** `upload_pptx` if they already have a deck — PowerPoint or PDF, either works.
    `clone_slideshow(fromGallery=true)` if they have nothing and want something presentable fast —
-   check `list_gallery` first. `upload_slideshow` plus `add_media_slide` when building from their
+   check `list_gallery` first. `create_slideshow` plus `add_media_slide` when building from their
    own photos.
 4. **`preview_slide`** — look at it before anyone else does. See "Preview before it is public".
 5. **`create_device`** — one per physical screen, named for where it is ("Reception TV", not

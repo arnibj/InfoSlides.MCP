@@ -99,7 +99,7 @@ public sealed partial class ServerInstructionsTests
         [
             "upgrade_subscription", "start_ai_studio_trial", "leave_testimonial", "create_tenant", "resend_verification_email",
             "create_api_key", "list_api_keys", "revoke_api_key", "create_source_key", "report_issue",
-            "upload_media", "upload_pptx", "upload_slideshow", "replace_slideshow_file",
+            "upload_media", "upload_pptx", "create_slideshow", "replace_slideshow_file",
         ];
 
         Assert.Empty(HostedToolProfile.ToolNames.Intersect(mustBeHidden));

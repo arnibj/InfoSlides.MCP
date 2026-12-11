@@ -65,7 +65,7 @@ public static class ToolOutputSchemas
         ["get_show_status"] = Ctx.Default.JsonElement,
         ["update_device"] = Ctx.Default.JsonElement,
         ["set_device_offline_alerts"] = Ctx.Default.JsonElement,
-        ["upload_slideshow"] = Ctx.Default.Slideshow,
+        ["create_slideshow"] = Ctx.Default.Slideshow,
         ["update_slideshow"] = Ctx.Default.Slideshow,
         ["delete_slideshow"] = Ctx.Default.OkResult,
         ["restore_slideshow"] = Ctx.Default.JsonElement,
