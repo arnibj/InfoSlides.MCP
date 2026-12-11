@@ -64,7 +64,7 @@ Every new slideshow renders first. It plays once `renderStatus` on `get_slidesho
 | The person has or wants | Call |
 | ----------------------- | ---- |
 | A PowerPoint or PDF, shown as it is | `upload_pptx` (`POST /v1/slideshows/pptx`) or `upload_pdf` (`POST /v1/slideshows/pdf`); both take either. Multipart with a `file` part, up to 100 MB, optional `title`. One slide per page |
-| Photos or videos in turn | `create_slideshow` (MCP `upload_slideshow`, `POST /v1/slideshows`) with `{"title": "Lunch menu", "slides": [{"mediaUrl": "https://...", "durationSeconds": 10}]}`. Their own files: `upload_media` (`POST /v1/media`) first, then `add_media_slide` (`POST /v1/slideshows/{id}/slides`) with `mediaAssetId` |
+| Photos or videos in turn | `create_slideshow` (`POST /v1/slideshows`) with `{"title": "Lunch menu", "slides": [{"mediaUrl": "https://...", "durationSeconds": 10}]}`. Their own files: `upload_media` (`POST /v1/media`) first, then `add_media_slide` (`POST /v1/slideshows/{id}/slides`) with `mediaAssetId` |
 | Nothing yet ("make me something to start with") | `list_gallery` (`GET /v1/gallery`); show the `previewUrl`s; `clone_gallery_slideshow` (MCP `clone_slideshow` with `fromGallery`, `POST /v1/gallery/{id}/clone`) with the one they pick. Or design one with AI Studio (ai-studio.md) |
 | A copy to try changes on | `clone_slideshow` (`POST /v1/slideshows/{id}/clone`). No screen plays the copy until you put it on one |
 | A live data slide | See live-data.md |

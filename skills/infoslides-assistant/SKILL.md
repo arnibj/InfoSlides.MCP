@@ -24,8 +24,7 @@ at <https://infoslides.app/v1/openapi.json> and <https://infoslides.app/docs/api
 plans and limits are in <https://infoslides.app/agents.md>.
 
 A few MCP tools differ from the REST names because they shipped before the names were aligned:
-`upload_slideshow` is `create_slideshow`, `clone_slideshow` with `fromGallery` is
-`clone_gallery_slideshow`, `play_slideshow` is `play_slideshow_find_device` with `deviceId`, and
+`clone_slideshow` with `fromGallery` is `clone_gallery_slideshow`, `play_slideshow` is `play_slideshow_find_device` with `deviceId`, and
 `upload_pptx` takes a PDF too (`upload_pdf`). The reference files sometimes give only the REST
 name; with MCP, use the tool it maps to here. One read call has no MCP tool yet (`get_takeover`,
 `GET /v1/takeovers/{id}`); use the REST route, or `list_takeovers`.

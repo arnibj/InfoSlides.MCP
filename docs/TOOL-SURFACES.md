@@ -54,9 +54,9 @@ delete its row in the same change.
 | `reactivate_member` | `account` | |
 | `upload_media` | `local-file` | |
 | `upload_pptx` | `local-file` | |
-| `upload_slideshow` | `local-file` | The alias of `upload_pptx`. |
 | `replace_slideshow_file` | `local-file` | |
 | `upload_brand_logo` | `local-file` | |
+| `create_slideshow` | `planned` | APX-80, decided 2026-12-11: hosted once the open Anthropic, OpenAI and Meta reviews close. Reads no file; it was listed here as `upload_slideshow`, wrongly marked `local-file`. |
 | `fetch_source_now` | `planned` | APX-59, decided 2026-10-16. |
 | `get_source_items` | `planned` | APX-59, decided 2026-10-16. |
 | `test_source_config` | `planned` | APX-59, decided 2026-10-16. |
