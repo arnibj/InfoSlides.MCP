@@ -28,15 +28,23 @@ ssh $Server "systemctl restart infoslides-mcp && sleep 2 && systemctl is-active 
 if ($LASTEXITCODE -ne 0) { throw "infoslides-mcp did not start; see: ssh $Server journalctl -u infoslides-mcp -n 60 --no-pager" }
 
 # Unauthenticated requests must be challenged with a pointer to the resource metadata.
+# PowerShell 7 can return the 401 instead of throwing; Windows PowerShell 5.1 throws a WebException that carries it.
 $body = '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-11-25","capabilities":{},"clientInfo":{"name":"smoke","version":"1"}}}'
-try {
-    Invoke-WebRequest -Uri "$Url/mcp" -Method Post -Body $body -ContentType "application/json" -Headers @{ Accept = "application/json, text/event-stream" } -UseBasicParsing | Out-Null
-    throw "Expected 401 from $Url/mcp but the request was served."
-} catch [System.Net.WebException] {
-    $response = $_.Exception.Response
-    $challenge = $response.Headers["WWW-Authenticate"]
-    if ([int]$response.StatusCode -ne 401 -or $challenge -notmatch "resource_metadata=") {
-        throw "Smoke test failed: status $([int]$response.StatusCode), WWW-Authenticate '$challenge'"
+$request = @{ Uri = "$Url/mcp"; Method = "Post"; Body = $body; ContentType = "application/json"; Headers = @{ Accept = "application/json, text/event-stream" }; UseBasicParsing = $true }
+if ($PSVersionTable.PSVersion.Major -ge 7) {
+    $response = Invoke-WebRequest @request -SkipHttpErrorCheck
+    $status = [int]$response.StatusCode
+    $challenge = "$($response.Headers['WWW-Authenticate'])"
+} else {
+    try {
+        $status = [int](Invoke-WebRequest @request).StatusCode
+        $challenge = ""
+    } catch [System.Net.WebException] {
+        $status = [int]$_.Exception.Response.StatusCode
+        $challenge = $_.Exception.Response.Headers["WWW-Authenticate"]
     }
-    Write-Host "OK: $Url/mcp answers 401 with $challenge" -ForegroundColor Green
 }
+if ($status -ne 401 -or $challenge -notmatch "resource_metadata=") {
+    throw "Smoke test failed: expected 401 with resource_metadata from $Url/mcp, got status $status, WWW-Authenticate '$challenge'"
+}
+Write-Host "OK: $Url/mcp answers 401 with $challenge" -ForegroundColor Green
