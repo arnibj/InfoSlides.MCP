@@ -87,7 +87,7 @@ public sealed class TemplateTools(InfoSlidesApiClient api)
         CancellationToken ct = default) =>
         ToolResults.Json(() => api.SendJsonAsync(HttpMethod.Get, $"/v1/templates/{Id(templateId)}", ct: ct));
 
-    [McpServerTool(Name = "update_template", Title = "Update slide template", ReadOnly = false, Destructive = false, OpenWorld = false, Idempotent = true)]
+    [McpServerTool(Name = "update_template", Title = "Update slide template", ReadOnly = false, Destructive = true, OpenWorld = false, Idempotent = true)]
     [Description("Change a layout the workspace owns: title, html, css and/or schema (the data fields, e.g. " +
                  "{\"fields\":[{\"name\":\"sales\",\"type\":\"number\"}]}). Send only what should change; new html " +
                  "without a schema takes its fields from the {{field}} tokens. Slides already using it pick up the " +
@@ -144,7 +144,7 @@ public sealed class TemplateTools(InfoSlidesApiClient api)
         CancellationToken ct = default) =>
         ToolResults.Json(() => api.SendJsonAsync(HttpMethod.Post, $"/v1/templates/{Id(templateId)}/thumbnail", ct: ct));
 
-    [McpServerTool(Name = "update_source", Title = "Update live slide data", ReadOnly = false, Destructive = false, OpenWorld = false, Idempotent = true)]
+    [McpServerTool(Name = "update_source", Title = "Update live slide data", ReadOnly = false, Destructive = true, OpenWorld = false, Idempotent = true)]
     [Description("Put fresh information on the screen: send today's menu, the new price, the current " +
                  "total, the updated opening hours. The display re-renders itself server-side — nobody " +
                  "has to touch the TV. The data must match the shape the template's example defines " +
@@ -160,7 +160,7 @@ public sealed class TemplateTools(InfoSlidesApiClient api)
         ToolResults.Execute(() => api.UpdateSourceAsync(slideId, ToolResults.ToElement(data)!.Value, dryRun, ct),
             InfoSlidesJsonContext.Default.OkResult);
 
-    [McpServerTool(Name = "push_data", Title = "Push live data", ReadOnly = false, Destructive = false, OpenWorld = false, Idempotent = false)]
+    [McpServerTool(Name = "push_data", Title = "Push live data", ReadOnly = false, Destructive = true, OpenWorld = false, Idempotent = false)]
     [Description("Send new data to a push source: the whole set of values the slide shows, as one " +
                  "JSON object with the template's field names. Every slide on the source updates, and a " +
                  "slide that was hidden waiting for data appears. Returns receivedAt. A push-only " +

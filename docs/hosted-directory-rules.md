@@ -32,6 +32,14 @@ The directory submission requires the statement that tool descriptions contain n
 - `list_devices` no longer mentions the `near` parameter. That parameter is hidden on the hosted profile, so the description pointed at something the model could not send.
 - Guard: `HostedDescriptions_NameNoOtherToolAndGiveNoInstructions` in `McpHostProfileTests` lists the hosted tools over HTTP and fails on either rule.
 
+## Rule 3: a tool that overwrites is destructive
+
+OpenAI plugin guideline 6.3 counts deleting, overwriting, cancelling and revoking as destructive, and says an undo does not change that. So a tool is `Destructive = true` when it replaces stored data or what a screen shows, and `false` only when it adds something or changes nothing that is kept.
+
+- OpenAI rejected plugin 1.3.3 on 2026-12-14 over `push_data`, `update_source` and `update_device`. The rest of the overwriting tools, local ones included, were changed with them.
+- The hosted description of an overwriting tool says whether the earlier state can be put back.
+- Guard: `DestructiveTools_MatchExpectedSet` and `OverwritingTools_AreDestructive` in `ToolAnnotationsTests`. The second fails on any `update_`, `set_`, `push_`, `rename_` or `replace_` tool that is not marked destructive.
+
 ## Adding or changing a hosted tool
 
 1. Add the tool to `ToolNames` and `hosted-rules.json` (a test compares them).

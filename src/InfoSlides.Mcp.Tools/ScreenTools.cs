@@ -90,7 +90,7 @@ public sealed class ScreenTools(InfoSlidesApiClient api)
         CancellationToken ct = default) =>
         Json(() => api.SendJsonAsync(HttpMethod.Delete, $"/v1/devices/{Id(deviceId)}/schedule/entries/{Id(entryId)}", ct: ct));
 
-    [McpServerTool(Name = "update_schedule_entry", Title = "Update schedule entry", ReadOnly = false, Destructive = false, OpenWorld = false, Idempotent = true)]
+    [McpServerTool(Name = "update_schedule_entry", Title = "Update schedule entry", ReadOnly = false, Destructive = true, OpenWorld = false, Idempotent = true)]
     [Description("Change a daily time window in place (ids from get_schedule): what it plays, its start or end " +
                  "(HH:mm, workspace time zone) or its priority. Send only what should change. A window that would " +
                  "overlap another is refused. Returns the entry with the same warnings as add_schedule_entry and an " +
@@ -285,7 +285,7 @@ public sealed class ScreenTools(InfoSlidesApiClient api)
         CancellationToken ct = default) =>
         Json(() => api.SendJsonAsync(HttpMethod.Get, $"/v1/devices/{Id(deviceId)}/diagnosis", ct: ct));
 
-    [McpServerTool(Name = "show_media_on_device", Title = "Show photo or clip on screen", ReadOnly = false, Destructive = false, OpenWorld = true, Idempotent = false)]
+    [McpServerTool(Name = "show_media_on_device", Title = "Show photo or clip on screen", ReadOnly = false, Destructive = true, OpenWorld = true, Idempotent = false)]
     [Description("\"Show this photo on the lobby screen for an hour.\" Puts a photo or video on a screen as " +
                  "a temporary takeover, then the normal schedule returns. Give filePath (a local file) or " +
                  "mediaUrl (a public address), not both. The screen switches once processing finishes " +
@@ -333,7 +333,7 @@ public sealed class ScreenTools(InfoSlidesApiClient api)
         Json(() => api.SendJsonAsync(HttpMethod.Get,
             $"/v1/devices/{Id(deviceId)}/show/{Id(mediaAssetId)}" + InfoSlidesApiClient.Query(("slideshowId", slideshowId)), ct: ct));
 
-    [McpServerTool(Name = "update_device", Title = "Update screen details", ReadOnly = false, Destructive = false, OpenWorld = false, Idempotent = true)]
+    [McpServerTool(Name = "update_device", Title = "Update screen details", ReadOnly = false, Destructive = true, OpenWorld = false, Idempotent = true)]
     [Description("Rename a screen, change its resolution (use 1080x1920 for a screen turned on its end), or " +
                  "save where it is so \"this screen\" can be found later with list_devices near the person's " +
                  "position (do that once, right after pairing). Send only what should change.")]
@@ -368,7 +368,7 @@ public sealed class ScreenTools(InfoSlidesApiClient api)
                 ("latitude", latitude), ("longitude", longitude), ("locationName", locationName)), ct: ct));
     }
 
-    [McpServerTool(Name = "set_device_offline_alerts", Title = "Set screen offline alerts", ReadOnly = false, Destructive = false, OpenWorld = false, Idempotent = true)]
+    [McpServerTool(Name = "set_device_offline_alerts", Title = "Set screen offline alerts", ReadOnly = false, Destructive = true, OpenWorld = false, Idempotent = true)]
     [Description("Stop or restart the \"screen went offline\" emails for one screen, e.g. a TV that is " +
                  "switched off on purpose. Alerts otherwise follow each screen's usual hours.")]
     public Task<CallToolResult> SetScreenOfflineAlerts(

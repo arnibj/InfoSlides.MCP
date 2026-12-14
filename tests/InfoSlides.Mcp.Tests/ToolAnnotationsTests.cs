@@ -201,12 +201,41 @@ public sealed class ToolAnnotationsTests
             "delete_media_folder",
             "delete_template",
             "delete_device",
-            "deactivate_member"
+            "deactivate_member",
+            "push_data",
+            "update_source",
+            "update_device",
+            "show_media_on_device",
+            "update_schedule_entry",
+            "set_device_offline_alerts",
+            "update_slide_design",
+            "update_template",
+            "update_media",
+            "rename_media_folder",
+            "update_tenant",
+            "update_brand_guide",
+            "upload_brand_logo"
         };
 
         var tools = GetAllTools();
         var actualDestructive = tools.Where(t => t.Destructive == true).Select(t => t.ToolName).ToHashSet();
 
         Assert.Equal(expectedDestructive, actualDestructive);
+    }
+
+    /// <summary>
+    /// OpenAI plugin guideline 6.3 counts overwriting as destructive, with or without an undo. The name prefixes
+    /// catch a new overwriting tool even when its author adds it to no list.
+    /// </summary>
+    [Fact]
+    public void OverwritingTools_AreDestructive()
+    {
+        string[] prefixes = ["update_", "set_", "push_", "rename_", "replace_"];
+        var wrong = GetAllTools()
+            .Where(t => prefixes.Any(p => t.ToolName.StartsWith(p, StringComparison.Ordinal)) && t.Destructive != true)
+            .Select(t => t.ToolName)
+            .ToList();
+
+        Assert.True(wrong.Count == 0, "Overwriting tools not marked destructive: " + string.Join(", ", wrong));
     }
 }
