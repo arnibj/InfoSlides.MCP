@@ -208,6 +208,7 @@ public sealed class ToolAnnotationsTests
             "show_media_on_device",
             "update_schedule_entry",
             "set_device_offline_alerts",
+            "set_workspace_offline_alerts",
             "update_slide_design",
             "update_template",
             "update_media",

@@ -234,7 +234,7 @@ public sealed class WorkspaceTools(InfoSlidesApiClient api)
     public Task<CallToolResult> GetOfflineAlerts(CancellationToken ct = default) =>
         Json(() => api.SendJsonAsync(HttpMethod.Get, "/v1/workspace/offline-alerts", ct: ct));
 
-    [McpServerTool(Name = "set_workspace_offline_alerts", Title = "Set workspace offline alerts", ReadOnly = false, Destructive = false, OpenWorld = false, Idempotent = true)]
+    [McpServerTool(Name = "set_workspace_offline_alerts", Title = "Set workspace offline alerts", ReadOnly = false, Destructive = true, OpenWorld = false, Idempotent = true)]
     [Description("\"Don't email me about screens at night.\" Sets the quiet hours for offline alert emails " +
                  "(alerts wait until they end). Give quietStart and quietEnd; give neither to alert at any " +
                  "hour. Screens with their own quiet hours keep them. Workspace admins only.")]
