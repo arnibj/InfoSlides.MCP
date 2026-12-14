@@ -65,7 +65,7 @@ public sealed class MediaTools(InfoSlidesApiClient api)
         CancellationToken ct = default) =>
         Json(() => api.SendJsonAsync(HttpMethod.Get, $"/v1/media/{Id(mediaAssetId)}", ct: ct));
 
-    [McpServerTool(Name = "update_media", Title = "Rename, move or share media file", ReadOnly = false, Destructive = false, OpenWorld = false, Idempotent = true)]
+    [McpServerTool(Name = "update_media", Title = "Rename, move or share media file", ReadOnly = false, Destructive = true, OpenWorld = false, Idempotent = true)]
     [Description("Rename a file in the media library, move it to a folder, or share it with other workspaces. " +
                  "Send only what should change. folderId moves it (moveToRoot puts it back at the top level); " +
                  "shared true lets other workspaces use it, false stops that. Only the workspace's own files can " +
@@ -118,7 +118,7 @@ public sealed class MediaTools(InfoSlidesApiClient api)
         Json(() => api.SendJsonAsync(HttpMethod.Post, "/v1/media/folders",
             Body(("name", name), ("parentFolderId", parentFolderId)), idempotent: true, ct));
 
-    [McpServerTool(Name = "rename_media_folder", Title = "Rename media folder", ReadOnly = false, Destructive = false, OpenWorld = false, Idempotent = true)]
+    [McpServerTool(Name = "rename_media_folder", Title = "Rename media folder", ReadOnly = false, Destructive = true, OpenWorld = false, Idempotent = true)]
     [Description("Rename a folder in the media library (the place photos and videos are kept).")]
     public Task<CallToolResult> RenameMediaFolder(
         [Description("Id of the folder.")] string folderId,

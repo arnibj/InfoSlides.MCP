@@ -154,9 +154,9 @@ public static class HostedToolProfile
             ["get_tenant_info"] =
                 "Returns the workspace name, owner, whether their email is confirmed, which plan it is on, how many screens are in use out of the allowance, and the scope of the credential in use.",
             ["update_device"] =
-                "Renames a screen or changes its resolution (1080x1920 for a screen turned on its end). Only what is sent changes.",
+                "Renames a screen or changes its resolution (1080x1920 for a screen turned on its end). Only what is sent changes. The earlier name or resolution is overwritten and there is no undo.",
             ["push_data"] =
-                "Sends new data to a push source: the whole set of values the slide shows, as one JSON object with the template's field names. Every slide on the source updates, and a slide that was hidden waiting for data appears. Returns receivedAt. dryRun=true checks the data without storing it.",
+                "Sends new data to a push source: the whole set of values the slide shows, as one JSON object with the template's field names. Every slide on the source updates, and a slide that was hidden waiting for data appears. Returns receivedAt. The new data replaces what the source held and there is no undo. dryRun=true checks the data without storing it.",
             ["insert_ai_slides"] =
                 "Adds the previews of a Ready AI slide job to the slideshow. Repeating the call does not add them twice. Queues a re-render.",
             ["get_source_status"] =
@@ -170,7 +170,7 @@ public static class HostedToolProfile
             ["delete_schedule_entry"] =
                 "Removes one timed entry from a screen's schedule. The screen falls back to its default content in that window.",
             ["update_source"] =
-                "Sends fresh values for a live-data slide, such as today's menu, a price, a total or opening hours. The display re-renders itself server-side. The data uses the fields the slide's template expects. For a slide on a push source the data goes to that source. dryRun=true checks the data without changing what is on screen.",
+                "Sends fresh values for a live-data slide, such as today's menu, a price, a total or opening hours. The display re-renders itself server-side. The data uses the fields the slide's template expects. For a slide on a push source the data goes to that source. The new values replace the earlier ones and there is no undo. dryRun=true checks the data without changing what is on screen.",
             ["clone_slideshow"] =
                 "Copies an existing slideshow so it can be changed without touching the original, or, with fromGallery=true, copies a ready-made design from the gallery.",
             ["make_evening_version"] =
