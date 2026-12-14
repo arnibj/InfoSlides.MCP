@@ -320,7 +320,7 @@ public sealed class SlideshowTools(InfoSlidesApiClient api)
         CancellationToken ct = default) =>
         ToolResults.Json(() => api.SendJsonAsync(HttpMethod.Get, $"/v1/slides/{Uri.EscapeDataString(slideId)}/design", ct: ct));
 
-    [McpServerTool(Name = "update_slide_design", Title = "Update text slide design", ReadOnly = false, Destructive = false, OpenWorld = true, Idempotent = true)]
+    [McpServerTool(Name = "update_slide_design", Title = "Update text slide design", ReadOnly = false, Destructive = true, OpenWorld = true, Idempotent = true)]
     [Description("Change a slide made with add_designed_slide, such as new wording or another background. Send the " +
                  "whole design: read it with get_slide_design, change what you need and send all of it back, since " +
                  "a field left out is not kept. The slide is drawn again in place and keeps its position, hidden " +

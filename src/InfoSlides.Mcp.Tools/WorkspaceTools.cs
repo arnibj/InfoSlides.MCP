@@ -66,7 +66,7 @@ public sealed class WorkspaceTools(InfoSlidesApiClient api)
         CancellationToken ct = default) =>
         Json(() => api.SendJsonAsync(HttpMethod.Post, $"/v1/team/members/{Id(memberId)}/reactivate", ct: ct));
 
-    [McpServerTool(Name = "update_tenant", Title = "Update workspace settings", ReadOnly = false, Destructive = false, OpenWorld = false, Idempotent = true)]
+    [McpServerTool(Name = "update_tenant", Title = "Update workspace settings", ReadOnly = false, Destructive = true, OpenWorld = false, Idempotent = true)]
     [Description("Set the workspace time zone and/or locale. The time zone decides when schedules switch, " +
                  "what TV clocks show and when time-based slide conditions apply; set it early for a " +
                  "workspace outside Iceland. The locale sets number and date formats in rendered slides " +
@@ -372,7 +372,7 @@ public sealed class WorkspaceTools(InfoSlidesApiClient api)
     public Task<CallToolResult> GetBrandGuide(CancellationToken ct = default) =>
         Json(() => api.SendJsonAsync(HttpMethod.Get, "/v1/brand", ct: ct));
 
-    [McpServerTool(Name = "update_brand_guide", Title = "Update brand guide draft", ReadOnly = false, Destructive = false, OpenWorld = false, Idempotent = true)]
+    [McpServerTool(Name = "update_brand_guide", Title = "Update brand guide draft", ReadOnly = false, Destructive = true, OpenWorld = false, Idempotent = true)]
     [Description("Replace the brand guide DRAFT with the whole guide given (admin only). It never changes " +
                  "what slides use: a person confirms it on the Brand page, so say it is waiting for their " +
                  "approval and give them brandPageUrl. Colours are #rrggbb; low text contrast comes back as a " +
@@ -403,7 +403,7 @@ public sealed class WorkspaceTools(InfoSlidesApiClient api)
     public Task<CallToolResult> ListBrandPreviews(CancellationToken ct = default) =>
         Json(() => api.SendJsonAsync(HttpMethod.Get, "/v1/brand/preview", ct: ct));
 
-    [McpServerTool(Name = "upload_brand_logo", Title = "Upload brand logo", ReadOnly = false, Destructive = false, OpenWorld = false, Idempotent = false)]
+    [McpServerTool(Name = "upload_brand_logo", Title = "Upload brand logo", ReadOnly = false, Destructive = true, OpenWorld = false, Idempotent = false)]
     [Description("Put a logo image from the user's computer (up to 5 MB) into the brand guide draft, for light " +
                  "backgrounds (slot light), dark backgrounds (dark) or as a small square mark (icon). Returns the " +
                  "brand guide. A person still confirms the draft on the Brand page. Workspace admins only.")]
