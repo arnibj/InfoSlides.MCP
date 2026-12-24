@@ -28,6 +28,8 @@ public static class ToolOutputSchemas
         ["get_billing"] = Ctx.Default.JsonElement,
         ["upgrade_subscription"] = Ctx.Default.JsonElement,
         ["create_device"] = Ctx.Default.Device,
+        ["list_device_groups"] = Ctx.Default.JsonElement,
+        ["create_device_group"] = Ctx.Default.JsonElement,
         ["list_devices"] = Ctx.Default.ListDevice,
         ["get_device_status"] = Ctx.Default.DeviceStatus,
         ["assign_schedule"] = Ctx.Default.Schedule,
@@ -206,6 +208,32 @@ public static class ToolOutputSchemas
     }
 
     /// <summary>
+    /// The output schema of <c>assign_schedule</c>: <c>data</c> is a screen's <c>Schedule</c>, or a screen group's answer
+    /// with a result per screen. The hosted profile has no screen groups and keeps the schedule-only schema.
+    /// </summary>
+    public static JsonElement ScheduleOrGroupSchema
+    {
+        get
+        {
+            var schema = JsonNode.Parse(SchemaFor(Ctx.Default.Schedule).GetRawText())!;
+            var data = schema["properties"]!.AsObject();
+            var schedule = data["data"]!.DeepClone();
+            var group = new JsonObject
+            {
+                ["type"] = "object",
+                ["properties"] = new JsonObject
+                {
+                    ["groupId"] = new JsonObject { ["type"] = "string" },
+                    ["results"] = new JsonObject { ["type"] = "array" },
+                },
+                ["required"] = new JsonArray("groupId", "results"),
+            };
+            data["data"] = new JsonObject { ["anyOf"] = new JsonArray(schedule, group) };
+            return JsonDocument.Parse(schema.ToJsonString()).RootElement.Clone();
+        }
+    }
+
+    /// <summary>
     /// The exporter writes <c>$ref</c> pointers (for a type used twice, or for recursion) relative to the type's own
     /// schema; nested under <c>properties.data</c> they must point there instead.
     /// </summary>
@@ -249,7 +277,7 @@ public static class ToolOutputSchemas
         {
             if (Results.TryGetValue(tool.ProtocolTool.Name, out var data))
             {
-                tool.ProtocolTool.OutputSchema = SchemaFor(data);
+                tool.ProtocolTool.OutputSchema = tool.ProtocolTool.Name == "assign_schedule" ? ScheduleOrGroupSchema : SchemaFor(data);
             }
         }
     }

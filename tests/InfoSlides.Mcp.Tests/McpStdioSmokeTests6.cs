@@ -105,4 +105,53 @@ public sealed class McpStdioSmokeTests6 : McpStdioSmokeBase
             Assert.Empty(_backend.Requests);
         }
     }
+
+    /// <summary>PLAT-03: each group path sends the documented route and body, and a screen group's answer passes through.</summary>
+    [Theory]
+    [InlineData("list_device_groups", "{}", "GET", "/v1/device-groups", "")]
+    [InlineData("create_device_group", """{"name":"Cafe","deviceIds":["d1","d2"]}""", "POST", "/v1/device-groups", """{"name":"Cafe","deviceIds":["d1","d2"]}""")]
+    [InlineData("play_slideshow_find_device", """{"slideshowId":"s1","deviceGroupId":"g1","until":"2027-01-02T17:00","dryRun":true}""", "POST", "/v1/device-groups/g1/play", """{"slideshowId":"s1","until":"2027-01-02T17:00"}""")]
+    [InlineData("create_takeover", """{"slideshowId":"s1","deviceGroupId":"g1","durationMinutes":30}""", "POST", "/v1/device-groups/g1/takeover", """{"slideshowId":"s1","durationMinutes":30}""")]
+    [InlineData("assign_schedule", """{"slideshowIds":["s1"],"deviceGroupId":"g1"}""", "POST", "/v1/device-groups/g1/schedule", """{"slideshowId":"s1"}""")]
+    [InlineData("set_device_offline_alerts", """{"enabled":false,"deviceGroupId":"g1"}""", "PUT", "/v1/device-groups/g1/offline-alerts", """{"enabled":false}""")]
+    public async Task ScreenGroups_SendTheDocumentedRequest(string tool, string args, string method, string path, string body)
+    {
+        _backend.MapJson(method, path, """{"data":{"groupId":"g1","succeeded":1,"failed":0,"results":[]}}""");
+        await using var client = await ConnectAsync("isk_admin_test");
+
+        var result = await client.CallToolAsync(tool, JsonSerializer.Deserialize<Dictionary<string, object?>>(args), cancellationToken: Timeout());
+
+        Assert.NotEqual(true, result.IsError);
+        Assert.Contains("\"groupId\":\"g1\"", Assert.IsType<TextContentBlock>(Assert.Single(result.Content)).Text);
+        lock (_backend.Requests)
+        {
+            var request = Assert.Single(_backend.Requests);
+            Assert.Equal((method, path, body), (request.Method, request.Path, request.Body));
+        }
+    }
+
+    /// <summary>A screen and a group together, or neither, never reaches the API (above all, no empty deviceIds).</summary>
+    [Theory]
+    [InlineData("play_slideshow_find_device", """{"slideshowId":"s1","deviceId":"d1","deviceGroupId":"g1"}""")]
+    [InlineData("create_takeover", """{"slideshowId":"s1","deviceIds":["d1"],"deviceGroupId":"g1"}""")]
+    [InlineData("create_takeover", """{"slideshowId":"s1"}""")]
+    [InlineData("create_takeover", """{"slideshowId":"s1","deviceIds":[]}""")]
+    [InlineData("assign_schedule", """{"slideshowIds":["s1"],"deviceId":"d1","deviceGroupId":"g1"}""")]
+    [InlineData("assign_schedule", """{"slideshowIds":["s1"]}""")]
+    [InlineData("assign_schedule", """{"slideshowIds":["s1","s2"],"deviceGroupId":"g1"}""")]
+    [InlineData("set_device_offline_alerts", """{"enabled":true,"deviceId":"d1","deviceGroupId":"g1"}""")]
+    [InlineData("set_device_offline_alerts", """{"enabled":true}""")]
+    public async Task ScreenGroups_WrongTarget_IsAValidationErrorWithoutACall(string tool, string args)
+    {
+        await using var client = await ConnectAsync("isk_admin_test");
+
+        var result = await client.CallToolAsync(tool, JsonSerializer.Deserialize<Dictionary<string, object?>>(args), cancellationToken: Timeout());
+
+        Assert.True(result.IsError);
+        Assert.Contains("ValidationFailed", Assert.IsType<TextContentBlock>(Assert.Single(result.Content)).Text);
+        lock (_backend.Requests)
+        {
+            Assert.Empty(_backend.Requests);
+        }
+    }
 }

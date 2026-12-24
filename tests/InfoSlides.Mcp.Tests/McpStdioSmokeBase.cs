@@ -45,6 +45,7 @@ public abstract class McpStdioSmokeBase : IAsyncLifetime
         "get_slide_design", "update_slide_design", "search_stock_images", "add_weather_alert_timeline",
         "update_schedule_entry", "delete_device", "create_broadcast_device",
         "get_evening_version_offer", "make_evening_version",
+        "list_device_groups", "create_device_group",
     ];
 
     protected readonly FakeBackend _backend = new();
