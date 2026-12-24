@@ -61,10 +61,11 @@ internal static class ToolCommands
         var playDevice = Opt<string?>("--device-id", "The screen; optional with one screen.");
         var playUntil = Opt<string?>("--until", "End time (workspace local time, or with Z/offset); makes it a takeover.");
         var playDry = Opt<bool>("--dry-run", "Report what would happen without changing anything.");
-        device.Subcommands.Add(Verb("play", "Play a slideshow on a screen now.",
+        var playGroup = Opt<string?>("--group-id", "A screen group instead of --device-id.");
+        device.Subcommands.Add(Verb("play", "Play a slideshow on a screen or a screen group now.",
             (p, ct) => CliContext.RunTool(p, api => new ScreenTools(api).PlayNow(p.GetValue(playShow)!, p.GetValue(playDevice),
-                p.GetValue(playUntil), p.GetValue(playDry), ct)),
-            playShow, playDevice, playUntil, playDry));
+                p.GetValue(playUntil), p.GetValue(playDry), p.GetValue(playGroup), ct)),
+            playShow, playDevice, playUntil, playDry, playGroup));
 
         var identifyIds = new Argument<string[]>("device-ids") { Description = "Only these screens; all online screens when omitted.", Arity = ArgumentArity.ZeroOrMore };
         device.Subcommands.Add(Verb("identify", "Show each screen's name on it for about 90 seconds to tell them apart.",
@@ -123,8 +124,10 @@ internal static class ToolCommands
         var alertsEnabled = new Argument<bool>("enabled") { Description = "false stops the offline emails for this screen." };
         device.Subcommands.Add(Verb("offline-alerts", "Turn a screen's offline emails on or off.",
             (p, ct) => CliContext.RunTool(p, api => new ScreenTools(api).SetScreenOfflineAlerts(p.GetValue(alertsId)!,
-                p.GetValue(alertsEnabled), ct)),
+                p.GetValue(alertsEnabled), ct: ct)),
             alertsId, alertsEnabled));
+
+        device.Subcommands.Add(ScreenGroup());
 
         var playsId = Arg("device-id", "Screen id.");
         var (from, to) = (Opt<string?>("--from", "Start date, yyyy-MM-dd."), Opt<string?>("--to", "End date, yyyy-MM-dd."));
@@ -142,6 +145,37 @@ internal static class ToolCommands
         device.Subcommands.Add(Verb("broadcast", "Create a broadcast channel: one stream for any number of screens, no pairing.",
             (p, ct) => CliContext.RunTool(p, api => new ScreenTools(api).CreateBroadcastDevice(p.GetValue(broadcastName)!, p.GetValue(broadcastShow), ct)),
             broadcastName, broadcastShow));
+    }
+
+    /// <summary>The <c>device group</c> command: list, create, set default content and offline alerts.</summary>
+    /// <returns>The command.</returns>
+    private static Command ScreenGroup()
+    {
+        var group = new Command("group", "Screen groups: change several screens at once.");
+        group.Subcommands.Add(Verb("list", "List screen groups and their screens.",
+            (p, ct) => CliContext.RunTool(p, api => new ScreenTools(api).ListDeviceGroups(ct))));
+
+        var name = Arg("name", "Name of the group.");
+        var devices = Ids("--device", "Screen ids (repeatable or comma-separated).");
+        group.Subcommands.Add(Verb("create", "Create a screen group.",
+            (p, ct) => CliContext.RunTool(p, api => new ScreenTools(api).CreateDeviceGroup(p.GetValue(name)!,
+                Split(p.GetValue(devices)) ?? [], ct)),
+            name, devices));
+
+        var assignGroup = Arg("group-id", "Screen group id.");
+        var assignShow = Arg("slideshow-id", "The slideshow every screen plays by default.");
+        group.Subcommands.Add(Verb("assign", "Set the default slideshow of every screen in a group.",
+            (p, ct) => CliContext.RunTool(p, api => new DeviceTools(api).AssignSchedule(null, [p.GetValue(assignShow)!],
+                p.GetValue(assignGroup), ct)),
+            assignGroup, assignShow));
+
+        var alertsGroup = Arg("group-id", "Screen group id.");
+        var enabled = new Argument<bool>("enabled") { Description = "false stops the offline emails for these screens." };
+        group.Subcommands.Add(Verb("offline-alerts", "Turn offline emails on or off for every screen in a group.",
+            (p, ct) => CliContext.RunTool(p, api => new ScreenTools(api).SetScreenOfflineAlerts(null,
+                p.GetValue(enabled), p.GetValue(alertsGroup), ct)),
+            alertsGroup, enabled));
+        return group;
     }
 
     /// <summary>Adds play time, restore, Google import, shared slides, the weather alert timeline and the evening version to <c>slideshow</c>.</summary>
@@ -508,19 +542,11 @@ internal static class ToolCommands
         var minutes = Opt<int?>("--minutes", "How long, in minutes.");
         var startsAt = Opt<string?>("--starts-at", "Start (workspace local time, or with Z/offset); default now.");
         var endsAt = Opt<string?>("--ends-at", "End, read like --starts-at.");
-        takeover.Subcommands.Add(Verb("create", "Take over screens; without an end it runs until `takeover end`.",
-            (p, ct) =>
-            {
-                if (Split(p.GetValue(devices)) is not { } ids)
-                {
-                    Console.Error.WriteLine("error: give at least one --device.");
-                    return Task.FromResult(2);
-                }
-
-                return CliContext.RunTool(p, api => new ScreenTools(api).CreateTakeover(ids, p.GetValue(show)!,
-                    p.GetValue(minutes), p.GetValue(startsAt), p.GetValue(endsAt), ct));
-            },
-            show, devices, minutes, startsAt, endsAt));
+        var takeoverGroup = Opt<string?>("--group", "A screen group id instead of --device.");
+        takeover.Subcommands.Add(Verb("create", "Take over screens or a screen group; without an end it runs until `takeover end`.",
+            (p, ct) => CliContext.RunTool(p, api => new ScreenTools(api).CreateTakeover(Split(p.GetValue(devices)), p.GetValue(show)!,
+                p.GetValue(minutes), p.GetValue(startsAt), p.GetValue(endsAt), p.GetValue(takeoverGroup), ct)),
+            show, devices, minutes, startsAt, endsAt, takeoverGroup));
 
         var device = Opt<string?>("--device-id", "Only this screen's takeovers.");
         var active = Opt<bool>("--active", "Only takeovers active now.");

@@ -27,7 +27,10 @@ A few MCP tools differ from the REST names because they shipped before the names
 `clone_slideshow` with `fromGallery` is `clone_gallery_slideshow`, `play_slideshow` is `play_slideshow_find_device` with `deviceId`, and
 `upload_pptx` takes a PDF too (`upload_pdf`). The reference files sometimes give only the REST
 name; with MCP, use the tool it maps to here. One read call has no MCP tool yet (`get_takeover`,
-`GET /v1/takeovers/{id}`); use the REST route, or `list_takeovers`.
+`GET /v1/takeovers/{id}`); use the REST route, or `list_takeovers`. Reading, changing and deleting one
+screen group (`/v1/device-groups/{id}`) is REST or the web app. The group actions
+(`/v1/device-groups/{id}/...`) have no tools of their own: pass `deviceGroupId` to
+`play_slideshow_find_device`, `create_takeover`, `assign_schedule` or `set_device_offline_alerts`.
 
 The file tools (`upload_pptx`, `upload_pdf`, `replace_slideshow_file`, `upload_media`) read a path
 on the machine that runs the local MCP server. The remote MCP host at `https://infoslides.app/mcp`
@@ -131,12 +134,14 @@ The first call for the requests people actually make. The reference files have t
 | "Play the Q1 slides on the lobby screen" | `play_slideshow_find_device` (`POST /v1/play`) |
 | "Lunch specials from 11 to 2 every day" | `add_schedule_entry` (`POST /v1/devices/{id}/schedule/entries`) |
 | "On the boardroom TV for the next two hours" / "evacuation map everywhere now" | `create_takeover` (`POST /v1/takeovers`) |
+| "Play it on all the cafe screens" / anything for a screen group | `list_device_groups` or `create_device_group`, then `deviceGroupId` in place of the screen; tell them which screens failed (everyday-edits.md) |
 | "Show this photo on the lobby screen" | `show_media_on_device` (`POST /v1/devices/{id}/show`) |
 | "Make a slide saying ..." / "a welcome slide for our visitors" | **First choice:** a heading, some text and a colour or picture behind it: `add_designed_slide` (`POST /v1/slideshows/{id}/slides/design`), the words exactly as given, no AI, and not checked for accuracy, so the facts come from the person. When the layouts do not offer enough flexibility (columns, a table, a look they have), design the slide yourself at the slideshow's size, then `upload_media` and `add_media_slide` (making-slides.md) |
 | "Make this 20-page report into slides" / "use AI Studio" | `make_ai_slide` (`POST /v1/slideshows/{id}/slides/ai`) |
 | "Change the price on the specials slide" | `update_source` or `update_slide` with `overrideData` (live slides only) |
 | "Show our queue / sales / scores live" | `create_template` with `dataMode: push`, see live-data.md |
 | "Show today's calendar / the news / the weather" | `list_adapters`, `create_source` (paid plans); a slide from it is `add_dynamic_slide` with the `sourceId`. Weather: ask "the weather right now, or a 3-day outlook?" unless their words settle it (live-data.md) |
+| "Put our menu / class schedule / staff birthdays from our Google Sheet on the screen", "show only today's rows" | A spreadsheet source (`adapterType` `Sheet`) and the **Menu board**, **Schedule board** or **Birthday board** template; every plan, 3 rows on the free plan (live-data.md) |
 | "What's on the lobby screen?" | `get_now_slide_png` (`GET /v1/devices/{id}/now.png`) |
 | "Why is it black?" | `get_device_diagnosis` (`GET /v1/devices/{id}/diagnosis`), always first |
 | "It's cut off at the edges" / "it looks stretched" / "black bars" | `get_slideshow` and `list_devices` to check both resolutions, then ask the TV brand and find its picture size setting (display-quality.md) |

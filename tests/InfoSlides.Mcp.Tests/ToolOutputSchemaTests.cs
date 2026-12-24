@@ -108,6 +108,19 @@ public sealed class ToolOutputSchemaTests
             () => Task.FromResult(new ApiResult<T>(data, warnings, JsonDocument.Parse(UndoJson).RootElement)), info);
     }
 
+    /// <summary>assign_schedule answers one screen with a schedule and a screen group with a result per screen.</summary>
+    [Theory]
+    [InlineData("""{"data":{"deviceId":"d1","slideshowIds":["s1"]}}""", true)]
+    [InlineData("""{"data":{"groupId":"g1","groupName":"Cafe","succeeded":1,"failed":0,"applied":true,"results":[]}}""", true)]
+    [InlineData("""{"data":null}""", true)]
+    [InlineData("""{"data":{"deviceId":"d1"}}""", false)]
+    public void AssignScheduleSchema_HoldsForAScreenAndForAGroup(string envelope, bool valid)
+    {
+        var schema = JsonSchema.FromText(ToolOutputSchemas.ScheduleOrGroupSchema.GetRawText());
+
+        Assert.Equal(valid, schema.Evaluate(JsonNode.Parse(envelope)).IsValid);
+    }
+
     /// <summary>The data may be null, and the schemas hold no description text.</summary>
     [Fact]
     public void Schemas_AllowNullData_AndCarryNoDescriptions()

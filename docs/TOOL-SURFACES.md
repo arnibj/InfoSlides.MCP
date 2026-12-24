@@ -56,6 +56,8 @@ delete its row in the same change.
 | `upload_pptx` | `local-file` | |
 | `replace_slideshow_file` | `local-file` | |
 | `upload_brand_logo` | `local-file` | |
+| `list_device_groups` | `planned` | PLAT-03: screen groups; hosted once the open Anthropic, OpenAI and Meta reviews close, with `deviceGroupId` on the four tools that take it. |
+| `create_device_group` | `planned` | PLAT-03, same as `list_device_groups`. |
 | `create_slideshow` | `planned` | APX-80, decided 2026-12-11: hosted once the open Anthropic, OpenAI and Meta reviews close. Reads no file; it was listed here as `upload_slideshow`, wrongly marked `local-file`. |
 | `fetch_source_now` | `planned` | APX-59, decided 2026-10-16. |
 | `get_source_items` | `planned` | APX-59, decided 2026-10-16. |

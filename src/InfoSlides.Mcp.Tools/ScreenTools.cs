@@ -1,5 +1,6 @@
 using System.Text.Json.Nodes;
 using System.ComponentModel;
+using System.Runtime.InteropServices;
 using InfoSlides.Core.Api;
 using ModelContextProtocol.Protocol;
 using ModelContextProtocol.Server;
@@ -16,6 +17,31 @@ namespace InfoSlides.Mcp.Tools;
 public sealed class ScreenTools(InfoSlidesApiClient api)
 {
     private static string Id(string id) => Uri.EscapeDataString(id);
+
+    /// <summary>The route of one screen group.</summary>
+    /// <param name="id">The group id.</param>
+    /// <returns>The path under /v1.</returns>
+    internal static string GroupPath(string id) => $"/v1/device-groups/{Uri.EscapeDataString(id)}";
+
+    private static JsonArray Ids(List<string> ids) => new(ids.Select(d => (JsonNode?)d).ToArray());
+
+    [McpServerTool(Name = "list_device_groups", Title = "List screen groups", ReadOnly = true, Destructive = false, OpenWorld = false, Idempotent = true)]
+    [Description("See the workspace's screen groups (\"the lobby screens\", \"all cafe TVs\"): each one's id, name and " +
+                 "screens. A group id as deviceGroupId plays a slideshow, starts a takeover, sets the default content or " +
+                 "turns offline alerts on or off for all of its screens at once.")]
+    public Task<CallToolResult> ListDeviceGroups(CancellationToken ct = default) =>
+        Json(() => api.SendJsonAsync(HttpMethod.Get, "/v1/device-groups", ct: ct));
+
+    [McpServerTool(Name = "create_device_group", Title = "Create screen group", ReadOnly = false, Destructive = false, OpenWorld = false, Idempotent = false)]
+    [Description("Group screens so they can be changed together. Give a name, unique in the workspace, and the ids of " +
+                 "its screens (from list_devices). Returns the group with its id, used as deviceGroupId. Editing and " +
+                 "deleting a group is done on the Devices page at infoslides.app or through the REST API.")]
+    public Task<CallToolResult> CreateDeviceGroup(
+        [Description("Name of the group, e.g. 'Cafe TVs'.")] string name,
+        [Description("Ids of the screens in the group.")] List<string> deviceIds,
+        CancellationToken ct = default) =>
+        Json(() => api.SendJsonAsync(HttpMethod.Post, "/v1/device-groups",
+            Body(("name", name), ("deviceIds", Ids(deviceIds))), idempotent: true, ct));
 
     [McpServerTool(Name = "pair_device", Title = "Pair a TV screen", ReadOnly = false, Destructive = true, OpenWorld = false, Idempotent = false)]
     [Description("Connect a physical TV to this workspace. The TV shows a pairing screen (the InfoSlides " +
@@ -45,15 +71,27 @@ public sealed class ScreenTools(InfoSlidesApiClient api)
                  "deviceId it picks the only screen, or the one already playing the slideshow; otherwise the " +
                  "error is NeedsClarification listing the screens to choose from. With until, it plays as a " +
                  "temporary takeover and the normal schedule returns afterwards; without it, it replaces the " +
-                 "screen's default content. Use dryRun to tell the person what would happen first.")]
+                 "screen's default content. Use dryRun to tell the person what would happen first. With " +
+                 "deviceGroupId instead of deviceId it plays on every screen in the group and answers with a result " +
+                 "per screen: tell the person which screens failed.")]
     public Task<CallToolResult> PlayNow(
         [Description("The slideshow to play.")] string slideshowId,
         [Description("The screen; optional when the workspace has one screen.")] string? deviceId = null,
         [Description("Optional end time, e.g. '2026-10-01T17:00' (workspace local time) or with Z/offset. Makes it a takeover.")] string? until = null,
         [Description("True to report what would happen without changing anything.")] bool dryRun = false,
-        CancellationToken ct = default) =>
-        Json(() => api.SendJsonAsync(HttpMethod.Post, "/v1/play" + InfoSlidesApiClient.Query(("dryRun", dryRun ? "true" : null)),
+        [Description("A screen group instead of deviceId (ids from list_device_groups).")] string? deviceGroupId = null,
+        CancellationToken ct = default)
+    {
+        if (deviceId is not null && deviceGroupId is not null)
+        {
+            return Task.FromResult(ValidationError("Give deviceId or deviceGroupId, not both."));
+        }
+
+        var path = (deviceGroupId is null ? "/v1/play" : GroupPath(deviceGroupId) + "/play")
+            + InfoSlidesApiClient.Query(("dryRun", dryRun ? "true" : null));
+        return Json(() => api.SendJsonAsync(HttpMethod.Post, path,
             Body(("slideshowId", slideshowId), ("deviceId", deviceId), ("until", until)), ct: ct));
+    }
 
     [McpServerTool(Name = "get_schedule", Title = "Get screen schedule entries", ReadOnly = true, Destructive = false, OpenWorld = false, Idempotent = true)]
     [Description("See a screen's schedule: its default content and any timed entries (breakfast menu " +
@@ -139,18 +177,29 @@ public sealed class ScreenTools(InfoSlidesApiClient api)
     [Description("Take over one or more screens for a while, e.g. a fire drill notice for 30 minutes or " +
                  "a launch announcement on every screen until 17:00, then return them to their schedule by " +
                  "themselves. Give deviceIds (one or more screens), the slideshow, and either " +
-                 "durationMinutes or endsAt. Without an end it runs until end_takeover.")]
+                 "durationMinutes or endsAt. Without an end it runs until end_takeover. Give deviceGroupId instead " +
+                 "of deviceIds to take over a screen group; the answer then has a result per screen: tell the " +
+                 "person which screens failed.")]
     public Task<CallToolResult> CreateTakeover(
-        [Description("Ids of the screens to take over.")] List<string> deviceIds,
+        [Description("Ids of the screens to take over.")][Optional, DefaultParameterValue(null)] List<string>? deviceIds,
         [Description("The slideshow to show.")] string slideshowId,
         [Description("How long, in minutes.")] int? durationMinutes = null,
         [Description("Optional start, e.g. '2026-10-01T09:00' (workspace local time) or with Z/offset; default now.")] string? startsAt = null,
         [Description("Optional end, read like startsAt.")] string? endsAt = null,
-        CancellationToken ct = default) =>
-        Json(() => api.SendJsonAsync(HttpMethod.Post, "/v1/takeovers",
-            Body(("deviceIds", new System.Text.Json.Nodes.JsonArray(deviceIds.Select(d => (System.Text.Json.Nodes.JsonNode?)d).ToArray())),
+        [Description("A screen group instead of deviceIds (ids from list_device_groups).")] string? deviceGroupId = null,
+        CancellationToken ct = default)
+    {
+        if ((deviceIds is { Count: > 0 }) == (deviceGroupId is not null))
+        {
+            return Task.FromResult(ValidationError("Give either deviceIds (at least one) or deviceGroupId."));
+        }
+
+        var path = deviceGroupId is null ? "/v1/takeovers" : GroupPath(deviceGroupId) + "/takeover";
+        return Json(() => api.SendJsonAsync(HttpMethod.Post, path,
+            Body(("deviceIds", deviceGroupId is null ? Ids(deviceIds!) : null),
                 ("slideshowId", slideshowId), ("durationMinutes", durationMinutes), ("startsAt", startsAt), ("endsAt", endsAt)),
             idempotent: true, ct));
+    }
 
     [McpServerTool(Name = "list_takeovers", Title = "List screen takeovers", ReadOnly = true, Destructive = false, OpenWorld = false, Idempotent = true)]
     [Description("See which screens are showing a notice or announcement that interrupts their normal schedule for a " +
@@ -370,11 +419,21 @@ public sealed class ScreenTools(InfoSlidesApiClient api)
 
     [McpServerTool(Name = "set_device_offline_alerts", Title = "Set screen offline alerts", ReadOnly = false, Destructive = true, OpenWorld = false, Idempotent = true)]
     [Description("Stop or restart the \"screen went offline\" emails for one screen, e.g. a TV that is " +
-                 "switched off on purpose. Alerts otherwise follow each screen's usual hours.")]
+                 "switched off on purpose. Alerts otherwise follow each screen's usual hours. Give deviceGroupId " +
+                 "instead of deviceId for every screen in a group; the answer then has a result per screen: tell " +
+                 "the person which screens failed.")]
     public Task<CallToolResult> SetScreenOfflineAlerts(
-        [Description("Id of the screen.")] string deviceId,
+        [Description("Id of the screen.")][Optional, DefaultParameterValue(null)] string? deviceId,
         [Description("False stops the emails for this screen.")] bool enabled,
-        CancellationToken ct = default) =>
-        Json(() => api.SendJsonAsync(HttpMethod.Put, $"/v1/devices/{Id(deviceId)}/offline-alerts",
-            new JsonObject { ["enabled"] = enabled }, ct: ct));
+        [Description("A screen group instead of deviceId (ids from list_device_groups).")] string? deviceGroupId = null,
+        CancellationToken ct = default)
+    {
+        if ((deviceId is null) == (deviceGroupId is null))
+        {
+            return Task.FromResult(ValidationError("Give either deviceId or deviceGroupId."));
+        }
+
+        var path = (deviceGroupId is null ? $"/v1/devices/{Id(deviceId!)}" : GroupPath(deviceGroupId)) + "/offline-alerts";
+        return Json(() => api.SendJsonAsync(HttpMethod.Put, path, new JsonObject { ["enabled"] = enabled }, ct: ct));
+    }
 }

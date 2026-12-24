@@ -35,5 +35,6 @@ infoslides auth login
 This extension bundles the **Digital Signage Assistant** (`infoslides-assistant`) skill and exposes the InfoSlides MCP tools, covering:
 - Creating workspaces, uploading slides (.pptx, .pdf, images, video)
 - Registering screens, assigning schedules, temporary takeovers
+- Screen groups: play, take over, set default content or offline alerts for several screens at once (local server only)
 - Managing tickers, clocks, and live content data feeds
 - Screen diagnosis, status checks, and 24-hour instant undo (`undo_change`)

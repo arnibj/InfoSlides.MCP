@@ -85,6 +85,21 @@ public static class HostedToolProfile
             ["add_dynamic_slide"] = new HashSet<string>(StringComparer.Ordinal) { "createPushKey" },
             // A stock photo comes from search_stock_images, which the hosted profile does not offer yet (APX-70).
             ["add_designed_slide"] = new HashSet<string>(StringComparer.Ordinal) { "stockPhoto" },
+            // Screen groups (PLAT-03) reach hosted callers only once the open directory reviews close.
+            ["play_slideshow_find_device"] = new HashSet<string>(StringComparer.Ordinal) { "deviceGroupId" },
+            ["create_takeover"] = new HashSet<string>(StringComparer.Ordinal) { "deviceGroupId" },
+            ["assign_schedule"] = new HashSet<string>(StringComparer.Ordinal) { "deviceGroupId" },
+        };
+
+    /// <summary>
+    /// Parameters that are optional only because a screen group can stand in for them. Hosted callers have no groups, so
+    /// their schema keeps each one required and typed as before.
+    /// </summary>
+    public static readonly IReadOnlyDictionary<string, string> RequiredParameters =
+        new Dictionary<string, string>(StringComparer.Ordinal)
+        {
+            ["create_takeover"] = "deviceIds",
+            ["assign_schedule"] = "deviceId",
         };
 
     /// <summary>

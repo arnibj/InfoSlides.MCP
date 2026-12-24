@@ -1,4 +1,6 @@
 using System.ComponentModel;
+using System.Runtime.InteropServices;
+using System.Text.Json.Nodes;
 using InfoSlides.Core.Api;
 using InfoSlides.Core.Models;
 using InfoSlides.Core.Serialization;
@@ -57,14 +59,35 @@ public sealed class DeviceTools(InfoSlidesApiClient api)
                  "order given, as a continuous loop. The call succeeds even when the content's shape " +
                  "does not match the screen's, but returns an AspectMismatch warning — act on it, " +
                  "because it means the content will be stretched or cropped on a display people can " +
-                 "see. Follow with get_stream_link to get the URL to open on the TV.")]
+                 "see. Follow with get_stream_link to get the URL to open on the TV. Give deviceGroupId instead of " +
+                 "deviceId, with exactly one slideshow, to set it on every screen in a group; the answer then has a " +
+                 "result per screen: tell the person which screens failed.")]
     public Task<CallToolResult> AssignSchedule(
-        [Description("Id of the device.")] string deviceId,
+        [Description("Id of the device.")][Optional, DefaultParameterValue(null)] string? deviceId,
         [Description("Ids of the slideshows to play, in order.")] List<string> slideshowIds,
-        CancellationToken ct = default) =>
-        ToolResults.Execute(
-            () => api.AssignScheduleAsync(deviceId, new AssignScheduleRequest(slideshowIds), ct),
-            InfoSlidesJsonContext.Default.Schedule);
+        [Description("A screen group instead of deviceId (ids from list_device_groups).")] string? deviceGroupId = null,
+        CancellationToken ct = default)
+    {
+        if ((deviceId is null) == (deviceGroupId is null))
+        {
+            return Task.FromResult(ToolResults.ValidationError("Give either deviceId or deviceGroupId."));
+        }
+
+        if (deviceGroupId is null)
+        {
+            return ToolResults.Execute(
+                () => api.AssignScheduleAsync(deviceId!, new AssignScheduleRequest(slideshowIds), ct),
+                InfoSlidesJsonContext.Default.Schedule);
+        }
+
+        if (slideshowIds.Count != 1)
+        {
+            return Task.FromResult(ToolResults.ValidationError("A screen group takes exactly one slideshow."));
+        }
+
+        return ToolResults.Json(() => api.SendJsonAsync(HttpMethod.Post, ScreenTools.GroupPath(deviceGroupId) + "/schedule",
+            new JsonObject { ["slideshowId"] = slideshowIds[0] }, ct: ct));
+    }
 
     [McpServerTool(Name = "get_stream_link", Title = "Get screen player link", ReadOnly = true, Destructive = false, OpenWorld = false, Idempotent = true)]
     [Description("Get the link that makes the content appear on the TV — the last step of any setup. " +

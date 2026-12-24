@@ -103,7 +103,7 @@ public sealed class McpHostTransportTests(McpHostFactory factory, ITestOutputHel
         var tools = result.GetProperty("tools").EnumerateArray().ToList();
         output.WriteLine("tools/list result keys: " + string.Join(", ", result.EnumerateObject().Select(p => p.Name)));
         output.WriteLine("first tool: " + tools[0].GetRawText());
-        Assert.Equal(118, tools.Count); // 121 shared tools - 4 that need a local file + the host's profile tool
+        Assert.Equal(120, tools.Count); // 123 shared tools - 4 that need a local file + the host's profile tool
         Assert.All(tools, t =>
         {
             var annotations = t.GetProperty("annotations");
@@ -168,7 +168,7 @@ public sealed class McpHostTransportTests(McpHostFactory factory, ITestOutputHel
         var list = await ReadRpcAsync(await client.SendAsync(Rpc(new { jsonrpc = "2.0", id = 2, method = "tools/list" }, key)));
         var call = await ReadRpcAsync(await client.SendAsync(Rpc(new { jsonrpc = "2.0", id = 3, method = "tools/call", @params = new { name = "list_slideshows", arguments = new { } } }, key)));
 
-        Assert.Equal(117, list.GetProperty("result").GetProperty("tools").GetArrayLength()); // 121 shared - 4 local-file tools
+        Assert.Equal(119, list.GetProperty("result").GetProperty("tools").GetArrayLength()); // 123 shared - 4 local-file tools
         output.WriteLine(call.GetRawText());
         Assert.Equal("Bearer " + key, Assert.Single(factory.ApiRequests).Authorization);
     }

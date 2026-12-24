@@ -157,7 +157,8 @@ slideshow between the rendered-video stream and a live HTML/CSS loop), playable 
 work whichever mode a screen is in, pairing the TV in front of the person (`pair_device`),
 "play this there" in one call (`play_slideshow_find_device`), timed schedules (`get_schedule`, `add_schedule_entry`,
 `delete_schedule_entry`), temporary takeovers (`create_takeover`, `list_takeovers`, `end_takeover`),
-play-time reports (`get_slideshow_plays`, `get_device_plays`), screen locations (`update_device`, `list_devices` near a
+screen groups (`list_device_groups`, `create_device_group`; play, takeover, default content and offline alerts take a
+`deviceGroupId`), play-time reports (`get_slideshow_plays`, `get_device_plays`), screen locations (`update_device`, `list_devices` near a
 point), the team (`list_team`, `invite_team_member`, `revoke_team_invitation`, `remove_team_member`),
 workspace time zone and locale (`update_tenant`), "which plan are we on and when does it renew?" (`get_billing`), "which screen is this?"
 (`identify_devices`), what is on a screen and why it is black (`get_now_slide_png`, `get_device_diagnosis`),

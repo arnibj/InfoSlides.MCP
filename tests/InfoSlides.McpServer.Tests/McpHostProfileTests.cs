@@ -243,6 +243,49 @@ public sealed class McpHostProfileTests(McpHostFactory factory) : IClassFixture<
         Assert.True(Props(hostedBefore, "add_dynamic_slide").TryGetProperty("sourceId", out _));
     }
 
+    /// <summary>
+    /// PLAT-03: hosted callers have no screen groups, so the tools that take one for other callers look as they did:
+    /// no deviceGroupId, the screen still required and typed without null, and the schedule-only output.
+    /// </summary>
+    [Fact]
+    public async Task HostedSchemas_HaveNoScreenGroups_AndKeepTheScreenRequired()
+    {
+        var hosted = await ListToolsAsync(factory.MintToken(surface: "chatgpt"));
+        var full = await ListToolsAsync(factory.MintToken(surface: "gemini"));
+
+        static JsonElement Tool(List<JsonElement> tools, string name) => tools.Single(t => t.GetProperty("name").GetString() == name);
+        static List<string?> Required(JsonElement tool) =>
+            tool.GetProperty("inputSchema").GetProperty("required").EnumerateArray().Select(r => r.GetString()).ToList();
+
+        foreach (var (name, screen) in new[] { ("assign_schedule", "deviceId"), ("create_takeover", "deviceIds"), ("set_device_offline_alerts", "deviceId"), ("play_slideshow_find_device", "deviceId") })
+        {
+            if (hosted.All(t => t.GetProperty("name").GetString() != name))
+            {
+                continue;
+            }
+
+            var properties = Tool(hosted, name).GetProperty("inputSchema").GetProperty("properties");
+            Assert.False(properties.TryGetProperty("deviceGroupId", out _), name);
+            Assert.True(Tool(full, name).GetProperty("inputSchema").GetProperty("properties").TryGetProperty("deviceGroupId", out _), name);
+            if (name != "play_slideshow_find_device")
+            {
+                Assert.Contains(screen, Required(Tool(hosted, name)));
+                Assert.DoesNotContain(screen, Required(Tool(full, name)));
+                Assert.Equal(JsonValueKind.String, properties.GetProperty(screen).GetProperty("type").ValueKind);
+                Assert.False(properties.GetProperty(screen).TryGetProperty("default", out _), name);
+            }
+        }
+
+        Assert.DoesNotContain("groupId", Tool(hosted, "assign_schedule").GetProperty("outputSchema").GetRawText());
+        Assert.Contains("groupId", Tool(full, "assign_schedule").GetProperty("outputSchema").GetRawText());
+        Assert.DoesNotContain(hosted, t => t.GetProperty("name").GetString()!.EndsWith("device_group", StringComparison.Ordinal));
+
+        factory.ApiRequests.Clear();
+        var call = await CallAsync(factory.MintToken(surface: "chatgpt"), "create_takeover", new { slideshowId = "s1", deviceGroupId = "g1" });
+        Assert.True(call.GetProperty("isError").GetBoolean());
+        Assert.Empty(factory.ApiRequests);
+    }
+
     [Fact]
     public async Task HostedProfile_OffersTheSourceToolsForAWeatherSlide()
     {

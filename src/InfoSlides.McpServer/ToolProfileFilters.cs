@@ -5,6 +5,7 @@
 using System.Security.Claims;
 using System.Text.Json;
 using System.Text.Json.Nodes;
+using InfoSlides.Core.Serialization;
 using InfoSlides.Mcp.Tools;
 using ModelContextProtocol;
 using ModelContextProtocol.Protocol;
@@ -128,6 +129,30 @@ public static class ToolProfileFilters
         required.ValueKind == JsonValueKind.Array &&
         required.EnumerateArray().Any(r => r.ValueKind == JsonValueKind.String && r.GetString() == ServerFileParameter);
 
+    /// <summary>Makes an optional parameter required again, without the null type and default it got as optional.</summary>
+    /// <param name="schema">The tool's input schema, changed in place.</param>
+    /// <param name="properties">The schema's properties.</param>
+    /// <param name="name">The parameter; it is the tool's first.</param>
+    private static void RequireAgain(JsonObject schema, JsonObject properties, string name)
+    {
+        var property = properties[name]!.AsObject();
+        property.Remove("default");
+        foreach (var typed in new[] { property, property["items"] as JsonObject })
+        {
+            if (typed?["type"] is JsonArray types)
+            {
+                typed["type"] = types.First(t => t!.GetValue<string>() != "null")!.DeepClone();
+            }
+        }
+
+        if (schema["required"] is not JsonArray required)
+        {
+            schema["required"] = required = new JsonArray();
+        }
+
+        required.Insert(0, (JsonNode)name);
+    }
+
     private static Tool Decorate(Tool shared, ToolProfile profile)
     {
         // Copy first: the SDK hands out the same Tool instances to every request.
@@ -149,6 +174,11 @@ public static class ToolProfileFilters
         var schema = JsonNode.Parse(tool.InputSchema.GetRawText())!.AsObject();
         if (schema["properties"] is JsonObject properties)
         {
+            if (profile == ToolProfile.Hosted && HostedToolProfile.RequiredParameters.TryGetValue(tool.Name, out var screen))
+            {
+                RequireAgain(schema, properties, screen);
+            }
+
             foreach (var parameter in hidden)
             {
                 properties.Remove(parameter);
@@ -175,6 +205,10 @@ public static class ToolProfileFilters
         }
 
         tool.InputSchema = JsonSerializer.SerializeToElement(schema);
+        if (profile == ToolProfile.Hosted && tool.Name == "assign_schedule")
+        {
+            tool.OutputSchema = ToolOutputSchemas.SchemaFor(InfoSlidesJsonContext.Default.Schedule);
+        }
 
         var meta = tool.Meta ?? new JsonObject();
         meta["securitySchemes"] = new JsonArray(new JsonObject
