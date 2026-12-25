@@ -114,8 +114,10 @@ https://infoslides.app/mcp
 - **Sign-in:** OAuth with your InfoSlides account. The assistant opens an InfoSlides consent page,
   you approve it, and it acts as you in that workspace. A bearer `isk_` API key also works.
 - **Where to add it:** in Claude, from the
-  [connector directory](https://claude.ai/directory/connectors/infoslides) or through the Claude
-  plugin above; in ChatGPT or Gemini, as a custom connector.
+  [connector directory](https://claude.ai/directory/infoslides) or through the Claude
+  plugin above; in ChatGPT, from the
+  [plugin directory](https://chatgpt.com/plugins/plugin_asdk_app_6b0004fa5d6c8191a144dd75c44a3e36); in Gemini, as a custom
+  connector.
 - **Disconnecting:** revoke any connection at
   [infoslides.app/settings/connected-apps](https://infoslides.app/settings/connected-apps).
 
