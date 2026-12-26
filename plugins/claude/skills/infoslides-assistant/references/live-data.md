@@ -22,6 +22,11 @@ Two kinds of live slide:
 
 - **Pushed:** the person's own system knows the data (a queue system, a till, meters, a
   scoreboard, a spreadsheet script) and sends it to InfoSlides. Every plan includes one.
+- **From a spreadsheet:** the person already keeps the menu, price list, class schedule or staff
+  birthdays in a Google Sheet or a CSV file. InfoSlides reads it and fills a ready-made menu,
+  schedule or birthday board, so editing the sheet updates the screen. It can show only
+  today's rows. Every plan includes one (see "A menu, schedule or birthdays from a spreadsheet"
+  below).
 - **Pulled:** InfoSlides fetches it from a public service (weather, RSS news, a calendar, road
   conditions). Not on every plan.
 
@@ -77,7 +82,7 @@ New live data templates and their data fields are designed in the InfoSlides web
 puts a template on a slideshow, and `push_data` or `update_source` sends data.
 
 Pulled sources (weather, news, a calendar) can be created from here. Read `get_tenant_info` first: a workspace on
-the free plan has no pulled sources.
+the free plan has no pulled sources, only its one live source (push or spreadsheet).
 
 | The person asks | Call |
 | --- | --- |
@@ -92,6 +97,48 @@ to a source that already holds one: tell the person it is set in the InfoSlides 
 stored config, so send every field again, place location included.
 
 
+### A menu, schedule or birthdays from a spreadsheet
+
+When the person says the menu, prices, schedule or birthdays live in a spreadsheet, build on
+that sheet instead of copying it into a slide: then they keep editing the sheet and the screen
+follows.
+
+1. **The link.** In Google Sheets: File, Share, Publish to web, the sheet's tab, format
+   "Comma-separated values (.csv)", Publish, then copy the link. Any public https CSV link works
+   too. A normal Google Sheets share or edit link is turned into the CSV link for them, but the sheet
+   must still be published. Without a link, `csv` takes the CSV text itself (it then changes only when
+   you send new text, but today's rows still change at midnight).
+2. **The columns.** `layout` is `menu` (roles `Name`, `Description`, `Price`, `SoldOut`),
+   `schedule` (`Time`, `Name`, `Detail`) or `birthdays` (`Name` and `Date`, both
+   required, and `Detail`). The first row is the header. A header named like the role is found by itself; otherwise map it: `"columns": {"Name": "Réttur", "Price": "Verð"}`. A row is
+   sold out when its sold-out cell has anything in it except no, false, 0 and similar;
+   `"hideSoldOut": true` drops those rows instead of striking them through.
+   **Only today's rows** (dish of the day, today's events, who is on duty): also map `Date` on a
+   `menu` or `schedule`, for example `"Date": "Day"`. `"dateMatch"` is `exact` (the default, every
+   date needs its year) or `yearly` (same day every year); birthdays are always yearly. When the
+   dates are numbers such as 3/4/2026, ask whether the day or the month comes first and set
+   `"dateOrder"` to `dmy` or `mdy`.
+   **Birthdays are personal data:** a published sheet can be read by anyone with the link. Suggest
+   leaving out the birth year, or sending the rows as `csv`. With the birth year, a big birthday
+   (20, 30, 40 and so on) gets a cake; the age is not shown.
+3. **Save it:** `create_source` with `{"adapterType": "Sheet", "name": "Lunch menu", "config":
+   {"url": "...", "layout": "menu", "heading": "Lunch"}}`. Then `get_source_status`: a sheet
+   that is not published, has no Name column or is too big shows in `lastError`. Fix the config
+   with `update_source_settings`.
+4. **The slide:** `list_templates`, then `add_dynamic_slide` with the **Menu board**,
+   **Schedule board** or **Birthday board** template, matching the layout, and the `sourceId`,
+   then `preview_slide`.
+
+A board shows up to 12 rows; on the free plan it shows the first 3, and the rest of the sheet is
+left off the screen. Say so before building it for a longer menu on the free plan. Tell the person
+that a change in the sheet reaches the screen at the next refresh, and that the screen keeps the
+last good menu if the sheet becomes unreadable. A board of today's rows changes at midnight in the
+workspace's time zone; on a day with no rows its slide is hidden, which is normal and not a fault.
+
+Their own system can drive the same design instead: the **Menu board (live data)** template on a
+push source takes the same fields (`heading`, then `i1Name`, `i1Price`, `i1Description`,
+`i1SoldOut` up to `i12...`) through `push_data`, for "mark the soup sold out" without a sheet.
+
 ## 6. How often it reaches the screen
 
 Every push is stored at once. What differs is the screen:
@@ -105,7 +152,9 @@ Every push is stored at once. What differs is the screen:
 ## 7. Plans
 
 - **Every plan, the free plan too:** one live data slide, meaning one push source feeding one
-  slide, with one push template designed in code (`html` + `css`).
+  slide, with one push template designed in code (`html` + `css`). Or, instead, one spreadsheet
+  source feeding one menu, schedule or birthday board that shows 3 rows; plans with live data slides show 12 rows
+  and have no limit on spreadsheet sources.
 - **Pulled sources, AI-designed templates (`prompt`), `overrideData`:** not on every plan.
 - Going past the allowance returns `EntitlementRequired`. Explain that a workspace admin can
   change the plan in InfoSlides account settings.

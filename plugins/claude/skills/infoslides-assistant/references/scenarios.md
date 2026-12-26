@@ -57,6 +57,8 @@ and the judgement call that makes it go well. Ids are shortened; never read them
 2. Ask one thing: "Is the TV on the wall like a normal TV, or standing on its end?" A menu board
    is often portrait.
 3. Ask what they have: "Do you have the menu as a file, a photo of it, or shall I make one?"
+   - A spreadsheet they keep up to date (a Google Sheet, an Excel file): a spreadsheet source and
+     the **Menu board** template, so editing the sheet changes the screen (live-data.md).
    - A file: uploaded in the InfoSlides web app (you cannot upload from here).
 - A photo of a chalkboard or paper menu: `make_ai_slide` with handler `photo` and the photo's `mediaUrl`
         (ai-studio.md); show the previews and `insert_ai_slides` once they approve.
