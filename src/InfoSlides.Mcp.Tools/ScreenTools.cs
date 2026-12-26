@@ -132,7 +132,9 @@ public sealed class ScreenTools(InfoSlidesApiClient api)
     [Description("Change a daily time window in place (ids from get_schedule): what it plays, its start or end " +
                  "(HH:mm, workspace time zone) or its priority. Send only what should change. A window that would " +
                  "overlap another is refused. Returns the entry with the same warnings as add_schedule_entry and an " +
-                 "undo token. The default content has no times: change it with assign_schedule.")]
+                 "undo token. isDefault true, without times, makes the entry the screen's default content in place of the " +
+                 "one before; isDefault false with both times makes the default a window. To put another slideshow " +
+                 "in the default, use assign_schedule.")]
     public Task<CallToolResult> UpdateScheduleEntry(
         [Description("Id of the screen.")] string deviceId,
         [Description("Id of the schedule entry.")] string entryId,
@@ -140,15 +142,17 @@ public sealed class ScreenTools(InfoSlidesApiClient api)
         [Description("New start, HH:mm.")] string? startTime = null,
         [Description("New end, HH:mm.")] string? endTime = null,
         [Description("New priority where windows overlap.")] int? priority = null,
+        [Description("True: make it the default content (send no times). False: make it a daily window (send both times).")] bool? isDefault = null,
         CancellationToken ct = default)
     {
-        if (slideshowId is null && startTime is null && endTime is null && priority is null)
+        if (slideshowId is null && startTime is null && endTime is null && priority is null && isDefault is null)
         {
-            return Task.FromResult(ValidationError("Give at least one of slideshowId, startTime, endTime or priority."));
+            return Task.FromResult(ValidationError("Give at least one of slideshowId, startTime, endTime, priority or isDefault."));
         }
 
         return Json(() => api.SendJsonAsync(HttpMethod.Patch, $"/v1/devices/{Id(deviceId)}/schedule/entries/{Id(entryId)}",
-            Body(("slideshowId", slideshowId), ("startTime", startTime), ("endTime", endTime), ("priority", priority)), ct: ct));
+            Body(("slideshowId", slideshowId), ("startTime", startTime), ("endTime", endTime), ("priority", priority),
+                ("isDefault", isDefault)), ct: ct));
     }
 
     [McpServerTool(Name = "delete_device", Title = "Remove screen", ReadOnly = false, Destructive = true, OpenWorld = false, Idempotent = true)]

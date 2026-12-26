@@ -349,10 +349,11 @@ internal static class ToolCommands
         var editStart = Opt<string?>("--start", "New start, HH:mm.");
         var editEnd = Opt<string?>("--end", "New end, HH:mm.");
         var editPriority = Opt<int?>("--priority", "New priority.");
+        var editDefault = Opt<bool?>("--default", "true: make it the screen's default content (no times). false: make it a daily window (give --start and --end).");
         schedule.Subcommands.Add(Verb("edit", "Change a timed entry in place.",
             (p, ct) => CliContext.RunTool(p, api => new ScreenTools(api).UpdateScheduleEntry(p.GetValue(editDevice)!, p.GetValue(editEntry)!,
-                p.GetValue(editShow), p.GetValue(editStart), p.GetValue(editEnd), p.GetValue(editPriority), ct)),
-            editDevice, editEntry, editShow, editStart, editEnd, editPriority));
+                p.GetValue(editShow), p.GetValue(editStart), p.GetValue(editEnd), p.GetValue(editPriority), p.GetValue(editDefault), ct)),
+            editDevice, editEntry, editShow, editStart, editEnd, editPriority, editDefault));
     }
 
     /// <summary>Adds adapters and creating, editing and deleting pulled sources to <c>source</c>.</summary>
