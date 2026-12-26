@@ -254,6 +254,7 @@ infoslides source fetch <source-id>                         # refresh now; sourc
 infoslides source items <source-id> --limit 5
 infoslides source fields <source-id>                        # field names and a sample value for mapping
 infoslides schedule edit <device-id> <entry-id> --end 15:00
+infoslides schedule edit <device-id> <entry-id> --default true  # the screen's default content from now on
 infoslides device delete <device-id>                        # prints an undo token; device broadcast "Hall" for a channel
 infoslides media limits                                     # free space and largest file before a big upload
 infoslides media list --type video                          # media edit/delete, folders, folder-create/-rename/-delete
