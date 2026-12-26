@@ -45,11 +45,15 @@ once; store it where you will find it again.
    `"Muse"`), and `timeZone` and `locale` when you know them.
    Add `ownerName` (their first name) only if you already know it or it is free to ask; never
    invent one. Emails greet that name, and without it they open with the workspace name.
-4. **Verify the address.** Adding a screen fails with `EmailNotVerified` until one of these
-   happens: sign in once at <https://infoslides.app/login> with Google or Microsoft using that
-   address (quickest), open the verification email, or set a password through "Forgot your
-   password?". `get_tenant_info` reports `isEmailVerified`; `resend_verification_email`
-   (`POST /v1/auth/resend-verification`) sends the email again.
+4. **Verify the address by opening the verification email** and following its link. Adding a
+   screen fails with `EmailNotVerified` until then. `get_tenant_info` reports `isEmailVerified`;
+   `resend_verification_email` (`POST /v1/auth/resend-verification`) sends the email again.
+   While you still need your admin key, do not sign in with that address and do not set a password
+   for it. Both also verify the address, but the first time either happens your admin key ends.
+   **If the key has ended** (calls answer 401 right after someone signed in), the workspace and
+   everything in it are still there. Ask whoever signed in to make a new admin key at
+   <https://infoslides.app/settings/api-keys>, or connect with OAuth. Do not create the workspace
+   again.
 5. **Invite the person as an admin:** `invite_team_member` (`POST /v1/team/invitations`) with
    their email. They sign in however they like (Google, Microsoft, GitHub or a password).
    `list_team` shows members and pending invitations.
