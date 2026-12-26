@@ -120,6 +120,7 @@ The first call for the requests people actually make. The reference files have t
 | "Change the price on the specials slide" | `update_source` or `update_slide` with `overrideData` (live slides only) |
 | "Show our queue / sales / scores live" | A live data slide that already exists: `push_data` or `update_source`. New live data templates are built in the InfoSlides web app |
 | "Show today's weather / the news" | `get_tenant_info`, then `list_adapters`, `create_source`, `list_templates` and `add_dynamic_slide` with the `sourceId`, then `preview_slide`. Weather: ask "the weather right now, or a 3-day outlook?" unless their words settle it (live-data.md) |
+| "Put our menu / class schedule / staff birthdays from our Google Sheet on the screen", "show only today's rows" | A spreadsheet source (`adapterType` `Sheet`) and the **Menu board**, **Schedule board** or **Birthday board** template; every plan, 3 rows on the free plan (live-data.md) |
 | "What's on the lobby screen?" | `get_now_slide_png` (`GET /v1/devices/{id}/now.png`) |
 | "Why is it black?" | `get_device_diagnosis` (`GET /v1/devices/{id}/diagnosis`), always first |
 | "It's cut off at the edges" / "it looks stretched" / "black bars" | `get_slideshow` and `list_devices` to check both resolutions, then ask the TV brand and find its picture size setting (display-quality.md) |
